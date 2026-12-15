@@ -1,0 +1,276 @@
+{
+ "summary": {
+  "sampled": 200,
+  "usable": 186,
+  "counts": {
+   "M": 132,
+   "U": 13,
+   "B": 41,
+   "X": 14
+  },
+  "share_of_usable": {
+   "U": 0.07,
+   "B": 0.22,
+   "M": 0.71,
+   "D": 0.0
+  },
+  "relied_on_share": 0.29
+ },
+ "per_paper": [
+  {
+   "title": "A vision–language foundation model for precision oncology",
+   "journal": "Nature",
+   "year": 2025,
+   "s2_citations": 419,
+   "with_sentences": 242,
+   "labels": {
+    "M": 8,
+    "U": 1,
+    "B": 1
+   },
+   "relied_on_share": 0.2
+  },
+  {
+   "title": "Payload distribution and capacity of mRNA lipid nanoparticles",
+   "journal": "Nature Communications",
+   "year": 2022,
+   "s2_citations": 296,
+   "with_sentences": 111,
+   "labels": {
+    "B": 3,
+    "M": 5,
+    "U": 2
+   },
+   "relied_on_share": 0.5
+  },
+  {
+   "title": "External Li supply reshapes Li deficiency and lifetime limit of batteries",
+   "journal": "Nature",
+   "year": 2025,
+   "s2_citations": 252,
+   "with_sentences": 28,
+   "labels": {
+    "M": 10
+   },
+   "relied_on_share": 0.0
+  },
+  {
+   "title": "Fully forward mode training for optical neural networks",
+   "journal": "Nature",
+   "year": 2024,
+   "s2_citations": 224,
+   "with_sentences": 102,
+   "labels": {
+    "M": 8,
+    "X": 2
+   },
+   "relied_on_share": 0.0
+  },
+  {
+   "title": "Advanced hybrid LSTM-transformer architecture for real-time multi-task prediction in engineering systems",
+   "journal": "Scientific Reports",
+   "year": 2024,
+   "s2_citations": 201,
+   "with_sentences": 97,
+   "labels": {
+    "M": 8,
+    "B": 1,
+    "X": 1
+   },
+   "relied_on_share": 0.11
+  },
+  {
+   "title": "Deep transfer learning of cancer drug responses by integrating bulk and single-cell RNA-seq data",
+   "journal": "Nature Communications",
+   "year": 2022,
+   "s2_citations": 188,
+   "with_sentences": 112,
+   "labels": {
+    "M": 9,
+    "U": 1
+   },
+   "relied_on_share": 0.1
+  },
+  {
+   "title": "Single-cell analysis highlights differences in druggable pathways underlying adaptive or fibrotic kidney regeneration",
+   "journal": "Nature Communications",
+   "year": 2022,
+   "s2_citations": 176,
+   "with_sentences": 58,
+   "labels": {
+    "U": 1,
+    "M": 6,
+    "B": 3
+   },
+   "relied_on_share": 0.4
+  },
+  {
+   "title": "Neuro-inspired optical sensor array for high-accuracy static image recognition and dynamic trace extraction",
+   "journal": "Nature Communications",
+   "year": 2023,
+   "s2_citations": 173,
+   "with_sentences": 34,
+   "labels": {
+    "M": 6,
+    "U": 1,
+    "X": 2,
+    "B": 1
+   },
+   "relied_on_share": 0.25
+  },
+  {
+   "title": "A self-powered ingestible wireless biosensing system for real-time in situ monitoring of gastrointestinal tract metabolites",
+   "journal": "Nature Communications",
+   "year": 2022,
+   "s2_citations": 135,
+   "with_sentences": 44,
+   "labels": {
+    "B": 3,
+    "M": 7
+   },
+   "relied_on_share": 0.3
+  },
+  {
+   "title": "Giant modulation of optical nonlinearity by Floquet engineering",
+   "journal": "Nature",
+   "year": 2021,
+   "s2_citations": 152,
+   "with_sentences": 58,
+   "labels": {
+    "M": 7,
+    "X": 1,
+    "B": 1,
+    "U": 1
+   },
+   "relied_on_share": 0.22
+  },
+  {
+   "title": "Hyocholic acid species as novel biomarkers for metabolic disorders",
+   "journal": "Nature Communications",
+   "year": 2021,
+   "s2_citations": 139,
+   "with_sentences": 60,
+   "labels": {
+    "M": 3,
+    "B": 7
+   },
+   "relied_on_share": 0.7
+  },
+  {
+   "title": "Decision trees within a molecular memristor",
+   "journal": "Nature",
+   "year": 2021,
+   "s2_citations": 115,
+   "with_sentences": 33,
+   "labels": {
+    "M": 7,
+    "X": 1,
+    "B": 2
+   },
+   "relied_on_share": 0.22
+  },
+  {
+   "title": "Engineering oxygen nonbonding states in high entropy hydroxides for scalable water oxidation",
+   "journal": "Nature Communications",
+   "year": 2025,
+   "s2_citations": 100,
+   "with_sentences": 13,
+   "labels": {
+    "M": 8,
+    "X": 2
+   },
+   "relied_on_share": 0.0
+  },
+  {
+   "title": "Intercalated amygdala clusters orchestrate a switch in fear state",
+   "journal": "Nature",
+   "year": 2021,
+   "s2_citations": 99,
+   "with_sentences": 35,
+   "labels": {
+    "B": 2,
+    "M": 7,
+    "U": 1
+   },
+   "relied_on_share": 0.3
+  },
+  {
+   "title": "Reactivation of emergent task-related ensembles during slow-wave sleep after neuroprosthetic learning",
+   "journal": "Nature Neuroscience",
+   "year": 2014,
+   "s2_citations": 129,
+   "with_sentences": 62,
+   "labels": {
+    "B": 5,
+    "M": 4,
+    "U": 1
+   },
+   "relied_on_share": 0.6
+  },
+  {
+   "title": "Eco-evolutionary strategies for relieving carbon limitation under salt stress differ across microbial clades",
+   "journal": "Nature Communications",
+   "year": 2024,
+   "s2_citations": 116,
+   "with_sentences": 32,
+   "labels": {
+    "M": 5,
+    "B": 3,
+    "U": 2
+   },
+   "relied_on_share": 0.5
+  },
+  {
+   "title": "Single-cell measurement of plasmid copy number and promoter activity",
+   "journal": "Nature Communications",
+   "year": 2021,
+   "s2_citations": 103,
+   "with_sentences": 53,
+   "labels": {
+    "B": 4,
+    "M": 4,
+    "X": 2
+   },
+   "relied_on_share": 0.5
+  },
+  {
+   "title": "Cytoplasmic condensation induced by membrane damage is associated with antibiotic lethality",
+   "journal": "Nature Communications",
+   "year": 2021,
+   "s2_citations": 105,
+   "with_sentences": 41,
+   "labels": {
+    "M": 5,
+    "B": 2,
+    "U": 2,
+    "X": 1
+   },
+   "relied_on_share": 0.44
+  },
+  {
+   "title": "Mechanical instability and interfacial energy drive biofilm morphogenesis",
+   "journal": "eLife",
+   "year": 2019,
+   "s2_citations": 93,
+   "with_sentences": 38,
+   "labels": {
+    "M": 9,
+    "B": 1
+   },
+   "relied_on_share": 0.1
+  },
+  {
+   "title": "Electron pairing in the pseudogap state revealed by shot noise in copper oxide junctions",
+   "journal": "Nature",
+   "year": 2019,
+   "s2_citations": 94,
+   "with_sentences": 39,
+   "labels": {
+    "M": 6,
+    "B": 2,
+    "X": 2
+   },
+   "relied_on_share": 0.25
+  }
+ ]
+}

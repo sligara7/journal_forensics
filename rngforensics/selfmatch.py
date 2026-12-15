@@ -1,0 +1,211 @@
+"""Self-match mode: find series in one dataset that are copies of other series in it.
+
+Same method as matcher.py (decision: correlation screen, then exact-fit
+confirm), with the other columns of the table as the reference instead of RNG
+streams. Finds a stretch of column j that equals a + b * (a stretch of column i)
+to within rounding:
+
+  * exact copy      a = 0, b = 1
+  * scaled / offset any other a, b (e.g. curves multiplied by a constant)
+  * partial/shifted the copied stretch can start at different rows in i and j
+
+Steps: cut each column into short chunks; screen each chunk against every
+window of every other column by Pearson r; confirm with a minimax fit whose
+tolerance allows for rounding in BOTH columns; grow confirmed chunks as far as
+the fit still holds; merge.
+
+Excluded: columns with fewer than MIN_UNIQUE distinct values (constant or
+saturated) and index-like columns (evenly spaced, monotonic: time, well number).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, asdict
+
+import numpy as np
+
+from matcher import minimax_fit
+
+CHUNK = 6            # rows per screening chunk
+MIN_LEN = 6          # shortest copied stretch reported
+MIN_UNIQUE = 5       # distinct values a column/stretch needs to count
+SCREEN_R = 0.95
+FLAG_STRENGTH = 6.0  # same threshold as the RNG matcher (accepted decision)
+
+
+@dataclass
+class Copy:
+    source_col: int
+    source_row: int
+    copy_col: int
+    copy_row: int
+    length: int
+    a: float
+    b: float
+    kind: str            # "exact", "scaled/offset"
+    max_resid: float
+    tolerance: float
+    strength: float
+    flagged: bool
+
+
+def is_index_like(x: np.ndarray) -> bool:
+    d = np.diff(x)
+    if d.size < 2 or not (np.all(d > 0) or np.all(d < 0)):
+        return False
+    return float(np.std(d)) <= 0.05 * float(np.mean(np.abs(d)))
+
+
+def usable_columns(table: np.ndarray, steps):
+    keep = []
+    for c in range(table.shape[1]):
+        x = table[:, c]
+        x = x[~np.isnan(x)]
+        if np.unique(x).size >= MIN_UNIQUE and not is_index_like(x):
+            keep.append(c)
+    return keep
+
+
+def _windows(x, w):
+    return np.lib.stride_tricks.sliding_window_view(x, w)
+
+
+def _r(chunk, W):
+    z = (chunk - chunk.mean()) / chunk.std()
+    Wc = W - W.mean(axis=1, keepdims=True)
+    sd = W.std(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return (Wc @ z) / (chunk.size * sd)
+
+
+def _fits(xs, ys, half_x, half_y):
+    """Minimax fit ys ~ a + b*xs; holds if max residual is within rounding of both.
+
+    Pre-check: for any a, b the max residual is at least the RMS residual of
+    the least-squares fit, so a least-squares RMS above the tolerance rules the
+    pair out without the slower minimax solve.
+    """
+    A = np.c_[np.ones(xs.size), xs]
+    (a0, b0), *_ = np.linalg.lstsq(A, ys, rcond=None)
+    rms = float(np.sqrt(np.mean((ys - a0 - b0 * xs) ** 2)))
+    tol0 = (half_y + abs(b0) * half_x) * 1.5 + 1e-12 * max(1.0, float(np.abs(ys).max()))
+    if rms > tol0:
+        return a0, b0, rms, tol0, False
+    a, b, t = minimax_fit(ys, xs)
+    tol = half_y + abs(b) * half_x
+    tol = tol * (1 + 1e-9) + 1e-12 * max(1.0, float(np.abs(ys).max()))
+    return a, b, t, tol, t <= tol
+
+
+def pair_noise(data: dict) -> float:
+    """How far apart genuinely different series in this dataset sit.
+
+    For each column, the RMS residual of its best least-squares fit
+    (a + b*x) to any other column; the median over columns. Series that share
+    a shape (wells of one group, repeated curves) sit closer than independent
+    random values would, so this, not a column's overall spread, sets the
+    chance of a false fit. Copies are a minority, so the median is robust to them.
+    """
+    cols = list(data)
+    best = []
+    for j in cols:
+        y = data[j]; m = np.inf
+        for i in cols:
+            if i == j:
+                continue
+            x = data[i]; ok = ~(np.isnan(x) | np.isnan(y))
+            if ok.sum() < MIN_LEN:
+                continue
+            A = np.c_[np.ones(ok.sum()), x[ok]]
+            coef, *_ = np.linalg.lstsq(A, y[ok], rcond=None)
+            m = min(m, float(np.sqrt(np.mean((y[ok] - A @ coef) ** 2))))
+        if np.isfinite(m):
+            best.append(m)
+    return float(np.median(best)) if best else np.inf
+
+
+def strength(n, tol, noise, comparisons, exact_copy):
+    """-log10 approximate chance-match probability for a stretch of n values.
+
+    Each value of an independent-but-similar series lands within +-tol of the
+    fit with probability about 2*tol / (noise * sqrt(2*pi)), where noise is
+    pair_noise() of the dataset. A scaled/offset copy uses two values to fit
+    a and b; an exact copy uses none. When noise is no bigger than the
+    rounding, copies cannot be told from similar series and strength is 0.
+    """
+    p1 = min(1.0, 2 * tol / (noise * math.sqrt(2 * math.pi)))
+    if p1 >= 1.0:
+        return 0.0
+    free = 0 if exact_copy else 2
+    log10p = (n - free) * math.log10(p1) + math.log10(max(comparisons, 1))
+    return max(0.0, -log10p)
+
+
+def find_copies(table: np.ndarray, steps) -> list[Copy]:
+    """table: rows x columns (NaN = empty). steps: rounding step per column."""
+    table = np.asarray(table, float)
+    steps = np.asarray(steps, float)
+    cols = usable_columns(table, steps)
+    data = {c: table[:, c] for c in cols}
+    n_rows = table.shape[0]
+    comparisons = max(1, len(cols) * (len(cols) - 1) * n_rows * n_rows // CHUNK)
+    noise = pair_noise(data)
+    found: dict[tuple, Copy] = {}
+
+    for j in cols:
+        y = data[j]
+        for start in range(0, n_rows - CHUNK + 1, CHUNK):
+            ch = y[start:start + CHUNK]
+            if np.isnan(ch).any() or np.unique(ch).size < 3:
+                continue
+            for i in cols:
+                if i == j:
+                    continue
+                x = data[i]
+                W = _windows(x, CHUNK)
+                ok = ~np.isnan(W).any(axis=1)
+                if not ok.any():
+                    continue
+                r = np.full(W.shape[0], np.nan)
+                r[ok] = _r(ch, W[ok])
+                for k in np.flatnonzero(np.abs(np.nan_to_num(r)) >= SCREEN_R):
+                    hi, hj = steps[i] / 2, steps[j] / 2
+                    a, b, t, tol, good = _fits(x[k:k + CHUNK], ch, hi, hj)
+                    if not good:
+                        continue
+                    # grow the stretch backwards and forwards while the fit holds
+                    si, sj, L = k, start, CHUNK
+                    while si > 0 and sj > 0 and not np.isnan(x[si - 1]) and not np.isnan(y[sj - 1]):
+                        a2, b2, t2, tol2, g = _fits(x[si - 1:si + L], y[sj - 1:sj + L], hi, hj)
+                        if not g:
+                            break
+                        si, sj, L, a, b, t, tol = si - 1, sj - 1, L + 1, a2, b2, t2, tol2
+                    while si + L < n_rows and sj + L < n_rows and not np.isnan(x[si + L]) and not np.isnan(y[sj + L]):
+                        a2, b2, t2, tol2, g = _fits(x[si:si + L + 1], y[sj:sj + L + 1], hi, hj)
+                        if not g:
+                            break
+                        L, a, b, t, tol = L + 1, a2, b2, t2, tol2
+                    seg = y[sj:sj + L]
+                    if L < MIN_LEN or np.unique(seg).size < MIN_UNIQUE:
+                        continue
+                    exact = float(np.abs(seg - x[si:si + L]).max()) <= (hi + hj) * (1 + 1e-9) + 1e-12
+                    if exact:
+                        a, b, t, tol = 0.0, 1.0, float(np.abs(seg - x[si:si + L]).max()), hi + hj
+                    st = strength(L, tol, noise, comparisons, exact)
+                    # report each pair once, lower column number first
+                    if i < j:
+                        c = Copy(int(i), int(si), int(j), int(sj), int(L), float(a), float(b),
+                                 "exact" if exact else "scaled/offset", float(t), float(tol),
+                                 float(st), bool(st >= FLAG_STRENGTH))
+                    else:
+                        c = Copy(int(j), int(sj), int(i), int(si), int(L), float(-a / b), float(1 / b),
+                                 "exact" if exact else "scaled/offset", float(t), float(tol),
+                                 float(st), bool(st >= FLAG_STRENGTH))
+                    key = (c.source_col, c.copy_col, c.copy_row - c.source_row)
+                    if key not in found or (found[key].length, found[key].strength) < (c.length, c.strength):
+                        found[key] = c
+    return sorted(found.values(), key=lambda c: (-c.strength, c.source_col, c.copy_col))
+
+
+def as_rows(copies):
+    return [asdict(c) for c in copies]

@@ -1,0 +1,13 @@
+# Publishers' and Blacklight's files: kept locally, never committed (not ours to redistribute)
+/data/*
+!/data/README.md
+# Blacklight's repro.py carries no license: run from here, never copied in (dec:matlab-via-blacklight-port)
+/blacklight_code/*
+!/blacklight_code/README.md
+# Generated caches (rebuild with rngforensics/seedlib.py)
+*.npz
+controls_cache.json
+author_cache.json
+__pycache__/
+*.pyc
+.venv/
