@@ -53,3 +53,9 @@ python3 -I rngforensics/run_workbook.py <file.xlsx> seedlib.npz out.json
 The matcher misses three papers that Blacklight reports as MATLAB-generated. Two causes are measured:
 values drawn later in the stream than the library's 2,000 draws, and columns with mixed precision or an
 edited value. The third paper is not diagnosed. See `fact:matcher-misses-matlab-cases-2026-12-15` in the design.
+
+## License
+
+Copyright 2026 Anthony Sligar. The code and documents in this repository are under the
+[Apache License 2.0](LICENSE). It does not cover Blacklight's `repro.py` or the papers' source data, which
+are not included here and belong to their authors.
