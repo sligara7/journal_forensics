@@ -12,12 +12,26 @@ here makes a claim about intent or about a person.
 | Data | Result |
 |---|---|
 | Hoijman et al., Nature 2021, Fig. 2h (found by Blacklight) | Found blind: all 78 values fit MATLAB `randn`, seed 0, draws 1158 to 1235, scaled by 30 |
-| PLOS One 2026, Zenodo 17702665 (found by Blacklight) | 20 of 21 measurement columns fit NumPy `randn`, seed 42, in consecutive blocks of 15 draws from one run. The remaining one, column S, is close (r = 0.9965) but does not fit within rounding, so it is not counted |
+| PLOS One 2026, Zenodo 17702665 (found by Blacklight) | All 21 measurement columns match NumPy `randn`, seed 42, in consecutive blocks of 15 draws from one run. In 20 of them every value fits; in column S, 14 of 15 do |
 | Watson et al., Nature 2021, Extended Data Fig. 1c (found by Bunsen) | The same 7 pairs of identical wells, 140 identical readings |
-| Three more papers on Blacklight's list | Missed; see *Known gap* |
+| Nature Communications 2022, mRNA nanoparticles, Fig. 2 (found by Blacklight) | Four columns match MATLAB `randn`, seed 0, on a log scale: 141 to 150 of the 150 values tested in each |
+| Nature Neuroscience 2014, sleep, Figs. 3c and 4c (found by Blacklight) | Three columns match MATLAB `rand`, seed 0, in part: 20 of 39, 11 of 12 and 23 of 39 values |
+| Nature Communications 2021, hyocholic acid, Supplementary Fig. 3 (found by Blacklight) | One column matches MATLAB `randn`, seed 0, in part: 95 of the 150 values tested. Blacklight reports generated values mixed with others there |
 
 Citations and repeat lead authors across Blacklight's 500 papers:
 [results/bibliography_results.md](results/bibliography_results.md). Authors appear as OpenAlex IDs.
+
+Flagged papers per journal, against how many papers each journal has that could be flagged:
+[results/journal_rates_results.md](results/journal_rates_results.md).
+
+## How far to trust a match
+
+- 0 of 300 unrelated columns were flagged, in eight shapes real data takes. By itself that only shows the false-match rate
+  is below about 1%; each match carries its own, much smaller, chance estimate, and a calibration test checks those estimates.
+- 126 of 150 columns made from a generator were found, all at the right seed and draw. With 15 or more values at 3 or more
+  decimals, all 64 were. Nearly all the misses had 8 or 10 values and 1 or 2 decimals, or 10 values with one edited.
+- MATLAB `rand` and NumPy's older `rand` give the same numbers for the same seed, so a match to one is a match to both.
+- **No match does not mean data is real.** It means no seed and generator in the library fits.
 
 ## Where things live
 
@@ -48,11 +62,11 @@ python3 -I rngforensics/run_workbook.py <file.xlsx> seedlib.npz out.json
 - **Bunsen** found the duplicated wells in Watson et al.
 - Citation data: OpenAlex and Semantic Scholar.
 
-## Known gap
+## Known gaps
 
-The matcher misses three papers that Blacklight reports as MATLAB-generated. Two causes are measured:
-values drawn later in the stream than the library's 2,000 draws, and columns with mixed precision or an
-edited value. The third paper is not diagnosed. See `fact:matcher-misses-matlab-cases-2026-12-15` in the design.
+- Seeds 0 to 999 and the first 2,000 draws of each, plus 200,000 draws for seeds 0, 1, 42, 123, 1234 and 12345. A
+  generator seeded any other way is not found.
+- `sortmatch.py` (sorted or shuffled data) needs the whole column to come from one run, with no value edited.
 
 ## License
 

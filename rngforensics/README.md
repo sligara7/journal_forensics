@@ -1,4 +1,4 @@
-# RNG data forensics: seed library + matcher + self-match
+# RNG data forensics: seed library, matcher, self-match, sorted-data match
 
 Finds published data columns that are an affine image (a + b*x, then rounded)
 of a seeded random-number stream, or of another series in the same dataset.
@@ -9,9 +9,14 @@ of a seeded random-number stream, or of another series in the same dataset.
 |---|---|
 | `seedlib.py` | Raw output, seeds 0-999 x 2,000 values, for NumPy `RandomState` randn/rand, NumPy `default_rng` standard_normal/random, Python `random` gauss/random, R `set.seed` + rnorm/runif, MATLAB `rand`, and MATLAB `randn` when Blacklight's script is present (see `matlab_randn_loader.py`). |
 | `matlab_randn_loader.py` | Loads MATLAB `randn` from Blacklight's `repro.py` at run time; that script is not included here. |
-| `matcher.py` | Stage 1: correlation against every window (strides 1-4). Stage 2: minimax fit, every residual within half the rounding step. Flags at match strength >= 6 (-log10 false-match probability, all windows searched counted in). |
+| `matcher.py` | Stage 1: correlation against every window (strides 1-4), long streams for common seeds, and short chunks so an edited value cannot hide a match. Stage 2: the largest set of values that fit within half their own rounding step, at least 8 and at least half the column. Flags at match strength >= 6 (-log10 false-match probability, all windows searched counted in). |
+| `sortmatch.py` | The same for data that was sorted or shuffled: the sorted column must fit a sorted stream window exactly. Reports columns too short or too coarse as not testable. |
 | `selfmatch.py` | Same two stages with the dataset's other columns as the reference: exact, scaled/offset, partial and shifted copies. Excludes constant and index-like (time) columns. Chance estimate uses how closely different series in the table already fit each other. |
 | `test_seedlib.py` | Checks the R and MATLAB streams against values printed by R and MATLAB. |
+| `test_matcher_fixes.py` | Mixed precision, deep streams and edited values, with a real column. Needs `seedlib.npz` in this folder. |
+| `test_matcher_calibration.py` | Pins the matcher's chance estimate: unrelated columns of real shapes against fresh random numbers. Takes another `matcher.py` as argument. |
+| `test_sortmatch.py` | The same for `sortmatch.py`, plus planted sorted and shuffled columns. |
+| `regression_v2.py` | Unrelated and planted columns through the full search: false matches and detection. |
 | `planted_test.py` | Plants seeded columns among unrelated ones; measures detection and false matches. |
 | `planted_dup_test.py` | Synthetic Seahorse-style tables with planted copies vs clean tables. |
 | `test_selfmatch_calibration.py` | Pins the chance-estimate fix: fails on the original formula (`--old`), passes on the current one. |
@@ -22,10 +27,11 @@ of a seeded random-number stream, or of another series in the same dataset.
 | `rc_long_stream.py` | Searches a long MATLAB seed-0 stream, past the library's 2,000 draws. |
 | `inspect_xlsx.py` | Prints the first rows of each sheet of an Excel file. |
 | `openalex_fetch.py`, `repeat_authors.py`, `citations.py` | Look up flagged papers in OpenAlex: repeat lead authors against chance, and citation counts. |
+| `journal_rates_fetch.py`, `journal_rates.py`, `journal_rates_wording.py` | Flagged papers per journal against papers that could be flagged. |
 | `reliance_fetch.py`, `reliance_labels.py` | Citing sentences from Semantic Scholar, and the hand labels for how citing papers use the flagged ones. |
 
-Needs Python 3.10+, numpy, scipy, and openpyxl for the Excel scripts. The RNG matcher needs about 1.5 GB RAM per
-worker; ~1.4-1.8 s per column on one core. Self-match: ~0.5 s per 33-column table.
+Needs Python 3.10+, numpy, scipy, and openpyxl for the Excel scripts. The RNG matcher with its long
+streams needs about 3 GB RAM per process, and takes about 9 s per column. Self-match: ~0.5 s per 33-column table.
 
 ## Run
 
@@ -37,6 +43,11 @@ python3 planted_test.py seedlib.npz 80 80 planted_results_R.csv R. 20261216
 python3 summarize.py planted_results.csv
 python3 planted_dup_test.py 40 100      # writes planted_dup_results.csv
 python3 test_selfmatch_calibration.py   # must exit 0
+python3 -I test_matcher_calibration.py  # must print ALL PASS
+python3 -I test_matcher_fixes.py        # must print ALL PASS
+python3 -I test_sortmatch.py            # must print ALL PASS
+python3 -I regression_v2.py seedlib.npz 300 150 regression_v2.json   # must show 0 false matches; over an hour
+python3 -I sortmatch.py <file.xlsx> seedlib.npz sorted.json
 ```
 
 Matching one column against the seed library:
@@ -56,7 +67,10 @@ copies = [c for c in selfmatch.find_copies(table, steps) if c.flagged]
 
 ## Results, 2026-12-15
 
-**RNG run 1** (6 NumPy/Python streams; 240 planted, 240 unrelated): 0 false matches;
+**Rebuilt matcher** (`regression_v2.py`, 10 streams): 0 of 300 unrelated columns flagged. Planted: 45/50 plain,
+36/50 with one value in ten edited, 45/50 deep in a long stream, all at the right seed and draw.
+
+**RNG run 1** (original matcher; 6 NumPy/Python streams; 240 planted, 240 unrelated): 0 false matches;
 168/240 flagged, all with the exact stream, seed, offset and stride.
 Flagged by column length: n=6 9/42, 8 12/31, 10 30/43, 15 39/42, 25 38/41, 50 40/41.
 Max unrelated strength 0; min flagged strength 6.08.
@@ -89,5 +103,12 @@ chance from how closely different series in the same table already fit
 predicted chance is at least the measured chance on clean data.
 
 Not established: synthetic data only; `pair_noise` can be fooled if most columns
-in a table are copies; the RNG matcher's negatives were independent random
-columns, so the same check has not been run against structured real columns there.
+in a table are copies.
+
+## Root cause: RNG matcher false matches (2026-12-15)
+
+The rebuilt matcher first flagged three columns of the mRNA paper on a multiplier of 1e-21: a flat line through a
+repeated value. Two errors in the score: it credited the stream with spread the stream did not explain, and it
+charged the two values that fix a and b at the average precision instead of the most precise. Same class as above:
+a chance estimate that assumes independent values of like precision. Pinned by `test_matcher_calibration.py`, which
+fails on the matcher before the fix and on versions with only one of the two errors corrected.

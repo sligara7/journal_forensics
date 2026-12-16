@@ -124,6 +124,19 @@ MATLAB_REFERENCE = {
 }
 
 
+def same_output(name: str, seed: int) -> list[str]:
+    """Other common calls that give exactly the same numbers, so a match cannot tell which was used.
+
+    MATLAB rand and NumPy's legacy rand are the same generator. They differ only at seed 0, which
+    MATLAB turns into 5489.
+    """
+    if name == "MATLAB.rand":
+        return [f"numpy.RandomState.rand seed {5489 if seed == 0 else seed}"]
+    if name == "numpy.RandomState.rand":
+        return ([f"MATLAB.rand seed {seed}"] if seed else []) + (["MATLAB.rand seed 0"] if seed == 5489 else [])
+    return []
+
+
 def stream(name: str, seed: int, length: int = STREAM_LEN) -> np.ndarray:
     return STREAMS[name][1](seed, length)
 

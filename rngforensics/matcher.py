@@ -4,14 +4,27 @@ Stage 1 - screen: Pearson r of a published column against every window of
 every cached stream, at strides 1..MAX_STRIDE (a column of a 2-D array is a
 strided slice of the stream). Scale and shift do not change r, so data made
 as a + b*randn(n) gives r ~ 1, limited only by rounding.
+  * deep: the same screen over long streams (DEEP_LEN draws) for the seeds people
+    rarely change (DEEP_SEEDS), at stride 1
+  * chunked: if the whole column finds nothing, short chunks of it are screened
+    too, so one edited value cannot hide the match
 
-Stage 2 - confirm: a minimax (Chebyshev) fit x ~ a + b*w; the match holds only
-if every residual is within half the rounding step. Least squares is not
-used here because it can exceed that bound even for a true match.
+Stage 2 - confirm: fit x ~ a + b*w and require values to sit within half of
+their OWN rounding step (each value's decimals, never below a floating-point
+floor). k-of-n: a and b come from pairs of values; the largest set that fits
+is kept, refined by a weighted minimax (Chebyshev) fit. A match needs at least
+MIN_K values and at least MIN_SHARE of the column.
 
-Match strength is -log10 of an approximate false-match probability, with the
-number of windows searched counted in (look-elsewhere). It is an estimate,
-and the planted-seed test measures the real false-match rate.
+Match strength is -log10 of an approximate false-match probability: each
+fitting value lands within its tolerance by chance with probability about
+2h / (sd * sqrt(2*pi)); two values fix a and b; when not every value fits, the
+choice of which k fit and the pairs tried are counted in; so is every window
+searched (look-elsewhere). The planted tests measure the real false-match rate.
+
+History: 2026-12-15 per-value tolerance, deep search, chunked screen and k-of-n
+added after fact:matcher-misses-matlab-cases-2026-12-15; pinned by
+test_matcher_fixes.py. Same day: strength uses the spread the stream explains, and the
+two most precise values pay for a and b; pinned by test_matcher_calibration.py.
 """
 from __future__ import annotations
 
@@ -20,12 +33,21 @@ from dataclasses import dataclass, asdict
 
 import numpy as np
 from scipy.optimize import linprog
-from scipy.signal import fftconvolve
 
 MAX_STRIDE = 4
-SCREEN_R = 0.95          # stage-1 candidate threshold
-TOP_K = 20               # at most this many candidates go to stage 2
+SCREEN_R = 0.95          # stage-1 candidate threshold, whole column
+CHUNK_R = 0.995          # stage-1 threshold for short chunks
+CHUNK = 8                # values per chunk
+CHUNK_POS = 4            # chunks screened per column
+TOP_K = 20               # at most this many candidates go to stage 2 per screen
 FLAG_STRENGTH = 6.0      # -log10 p at or above which a confirmed fit is flagged
+MIN_K = 8                # fewest values that must fit
+MIN_SHARE = 0.5          # least share of the column that must fit
+DEEP_SEEDS = (0, 1, 42, 123, 1234, 12345)
+DEEP_LEN = 200_000
+MAX_N = 200              # longest column the precomputed index handles
+PAIR_POINTS = 30         # values used to propose (a, b) pairs in the k-of-n fit
+EPS = np.finfo(float).eps
 
 
 @dataclass
@@ -42,46 +64,36 @@ class Match:
     exact_fit: bool
     strength: float          # -log10(false-match probability), approx.
     flagged: bool
+    k: int = 0               # values that fit
+    n: int = 0               # values tested
+    source: str = "library"  # "library" (seeds 0-999) or "deep" (long default-seed streams)
+
+
+def _decimals(s: str) -> int:
+    s = str(s).strip().lower()
+    if "e" in s:
+        mant, exp = s.split("e")
+        dec = len(mant.split(".")[1]) if "." in mant else 0
+        return max(0, dec - int(exp))
+    return len(s.split(".")[1]) if "." in s else 0
+
+
+def infer_steps(values_as_text) -> np.ndarray:
+    """Rounding step of each value, from the decimals that value carries."""
+    return np.array([10.0 ** -_decimals(s) for s in values_as_text])
 
 
 def infer_step(values_as_text) -> float:
-    """Rounding step from how many decimals the published values carry."""
-    d = 0
-    for s in values_as_text:
-        s = str(s).strip().lower()
-        if "e" in s:
-            mant, exp = s.split("e")
-            dec = len(mant.split(".")[1]) if "." in mant else 0
-            d = max(d, dec - int(exp))
-        elif "." in s:
-            d = max(d, len(s.split(".")[1]))
-    return 10.0 ** (-d)
+    """One rounding step for a column (the finest any value carries)."""
+    return float(infer_steps(list(values_as_text)).min())
 
 
-def _windows_r(sub: np.ndarray, z: np.ndarray) -> np.ndarray:
-    """r of z (standardized, length n) against every length-n window of each row of sub."""
-    n = z.size
-    dot = fftconvolve(sub, z[::-1][None, :], mode="valid", axes=1)
-    c1 = np.cumsum(np.pad(sub, ((0, 0), (1, 0))), axis=1)
-    c2 = np.cumsum(np.pad(sub * sub, ((0, 0), (1, 0))), axis=1)
-    s1 = c1[:, n:] - c1[:, :-n]
-    s2 = c2[:, n:] - c2[:, :-n]
-    var = np.maximum(s2 / n - (s1 / n) ** 2, 1e-300)
-    return dot / (n * np.sqrt(var))
+class _StreamParts:
+    """Precomputed FFTs and running sums of strided substreams of a set of rows."""
 
-
-MAX_N = 200  # longest column the precomputed index handles
-
-
-class Index:
-    """Precomputed FFTs and running sums of every strided substream (built once)."""
-
-    def __init__(self, data, max_stride=MAX_STRIDE, max_n=MAX_N):
-        S, N, L = data.shape
-        self.N = N
-        flat = data.reshape(S * N, L)
+    def __init__(self, flat, strides, max_n=MAX_N):
         self.parts = []
-        for stride in range(1, max_stride + 1):
+        for stride in strides:
             for phase in range(stride):
                 sub = flat[:, phase::stride]
                 m = sub.shape[1]
@@ -92,77 +104,253 @@ class Index:
                 self.parts.append((stride, phase, m, nfft, F, c1, c2))
 
 
-def screen(x: np.ndarray, index: Index):
-    """Stage 1. Returns candidate (|r|, stream_idx, seed, offset, stride) and windows searched."""
+class Index(_StreamParts):
+    """Library seeds 0..N-1, every stride 1..MAX_STRIDE (built once)."""
+    source = "library"
+
+    def __init__(self, data, max_stride=MAX_STRIDE, max_n=MAX_N):
+        S, N, L = data.shape
+        self.N, self.data = N, data
+        super().__init__(data.reshape(S * N, L), range(1, max_stride + 1), max_n)
+
+    def meta(self, row):
+        return row // self.N, row % self.N
+
+    def window(self, si, seed, off, stride, n):
+        w = self.data[si, seed, off: off + stride * (n - 1) + 1: stride]
+        return w if w.size == n else None
+
+
+class DeepIndex(_StreamParts):
+    """Long streams for DEEP_SEEDS, stride 1, for every stream the library has."""
+    source = "deep"
+
+    def __init__(self, names=None, seeds=DEEP_SEEDS, length=DEEP_LEN, max_n=MAX_N):
+        import seedlib
+        names = list(names) if names is not None else list(seedlib.STREAMS)
+        self.rows, arrs = [], []
+        for si, name in enumerate(names):
+            if name not in seedlib.STREAMS:
+                continue
+            for seed in seeds:
+                self.rows.append((si, seed))
+                arrs.append(seedlib.stream(name, seed, length))
+        self.streams = np.vstack(arrs)
+        super().__init__(self.streams, [1], max_n)
+
+    def meta(self, row):
+        return self.rows[row]
+
+    def window(self, si, seed, off, stride, n):
+        row = self.rows.index((si, seed))
+        w = self.streams[row, off: off + stride * (n - 1) + 1: stride]
+        return w if w.size == n else None
+
+
+def screen(x, index, threshold=SCREEN_R, strides=None):
+    """Candidates (|r|, stream_idx, seed, offset, stride) for x, and windows searched."""
     x = np.asarray(x, float)
     n = x.size
-    z = ((x - x.mean()) / x.std()).astype(np.float32)
-    N = index.N
+    sd = x.std()
+    if sd == 0:
+        return [], 0
+    z = ((x - x.mean()) / sd).astype(np.float32)
     cands, searched = [], 0
     for stride, phase, m, nfft, F, c1, c2 in index.parts:
-        if m < n:
+        if m < n or (strides and stride not in strides):
             continue
         Z = np.fft.rfft(z[::-1], nfft)
         full = np.fft.irfft(F * Z[None, :], nfft, axis=1)
-        dot = full[:, n - 1: m]                      # 'valid' part
+        dot = full[:, n - 1: m]
         s1 = c1[:, n:] - c1[:, :-n]
         s2 = c2[:, n:] - c2[:, :-n]
         var = np.maximum(s2 / n - (s1 / n) ** 2, 1e-300)
         r = dot / (n * np.sqrt(var))
         searched += r.size
-        hit = np.argwhere(np.abs(r) >= SCREEN_R)
+        hit = np.argwhere(np.abs(r) >= threshold)
+        if hit.size > 4 * TOP_K:   # keep the strongest only
+            rv = np.abs(r[hit[:, 0], hit[:, 1]])
+            hit = hit[np.argsort(-rv)[:4 * TOP_K]]
         for row, j in hit:
-            cands.append((float(abs(r[row, j])), row // N, row % N, phase + j * stride, stride))
+            si, seed = index.meta(int(row))
+            cands.append((float(abs(r[row, j])), si, seed, phase + int(j) * stride, stride))
     cands.sort(reverse=True)
     return cands[:TOP_K], searched
 
 
-def minimax_fit(x, w):
-    """Chebyshev fit x ~ a + b*w: minimise max |x - a - b w|."""
+def weighted_minimax(x, w, h):
+    """Minimise t subject to |x_i - a - b w_i| <= t h_i. Fits within tolerance iff t <= 1."""
     n = x.size
-    # variables a, b, t ; minimise t
-    A = np.vstack([np.c_[-np.ones(n), -w, -np.ones(n)],
-                   np.c_[np.ones(n), w, -np.ones(n)]])
+    A = np.vstack([np.c_[-np.ones(n), -w, -h], np.c_[np.ones(n), w, -h]])
     rhs = np.r_[-x, x]
     res = linprog([0, 0, 1], A_ub=A, b_ub=rhs, bounds=[(None, None)] * 3, method="highs")
-    a, b, t = res.x
+    if res.x is None:
+        return 0.0, 0.0, np.inf
+    return tuple(res.x)
+
+
+def lawson_fit(x, w, h, iters=40):
+    """Weighted minimax fit of x ~ a + b*w: minimise max |r_i| / h_i.
+
+    Lawson's iteratively reweighted least squares, on centred data, so it keeps
+    full double precision (a linear-programming solver cannot resolve the
+    1e-13-scale tolerances that finely rounded data needs). Returns a, b, t
+    where t = max |r_i| / h_i of the best iterate; the fit holds iff t <= 1.
+    """
+    x0, w0 = x.mean(), w.mean()
+    xc, wc = x - x0, w - w0
+    u = np.ones(x.size)
+    best = (0.0, 0.0, np.inf)
+    for _ in range(iters):
+        sw = np.sqrt(u) / h
+        A = np.c_[sw, sw * wc]
+        coef, *_ = np.linalg.lstsq(A, sw * xc, rcond=None)
+        c, b = coef
+        e = np.abs(xc - c - b * wc) / h
+        t = float(e.max())
+        if t < best[2]:
+            best = (float(x0 + c - b * w0), float(b), t)
+        u = u * e
+        su = u.sum()
+        if su == 0 or not np.isfinite(su):
+            break
+        u /= su
+    return best
+
+
+def minimax_fit(x, w):
+    """Chebyshev fit x ~ a + b*w with one tolerance: minimise max |x - a - b w|."""
+    a, b, t = weighted_minimax(np.asarray(x, float), np.asarray(w, float), np.ones(len(x)))
     return a, b, t
 
 
-def strength(n, step, x_sd, windows_searched):
+def robust_fit(x, w, h):
+    """Largest set of values with |x_i - a - b w_i| <= h_i for one (a, b).
+
+    Proposes (a, b) from pairs of values (spread over PAIR_POINTS of them),
+    keeps the proposal most values agree with, then refines it by weighted
+    minimax over that set. Returns a, b, inlier mask, pairs tried.
+    """
+    n = x.size
+    pts = np.unique(np.linspace(0, n - 1, min(n, PAIR_POINTS)).round().astype(int))
+    i, j = np.triu_indices(pts.size, 1)
+    i, j = pts[i], pts[j]
+    dw = w[j] - w[i]
+    # equal values propose b = 0, a flat line that could crowd out a real fit
+    ok = (np.abs(dw) > 1e-12 * max(1.0, float(np.abs(w).max()))) & (x[i] != x[j])
+    i, j, dw = i[ok], j[ok], dw[ok]
+    if i.size == 0:
+        return 0.0, 0.0, np.zeros(n, bool), 0
+    b = (x[j] - x[i]) / dw
+    a = x[i] - b * w[i]
+    res = np.abs(x[None, :] - a[:, None] - b[:, None] * w[None, :])
+    cnt = (res <= 4 * h[None, :]).sum(1)
+    best = int(np.argmax(cnt))
+    inl = res[best] <= 4 * h
+    a_, b_ = a[best], b[best]
+    for _ in range(4):
+        if inl.sum() < 3:
+            break
+        a_, b_, t = lawson_fit(x[inl], w[inl], h[inl])
+        new = np.abs(x - a_ - b_ * w) <= h * (1 + 1e-9)
+        if new.sum() < 3 or (new == inl).all():
+            inl = new
+            break
+        inl = new
+    return float(a_), float(b_), inl, int(i.size)
+
+
+def _log10_comb(n, k):
+    return (math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)) / math.log(10)
+
+
+def strength(n, step, x_sd, windows_searched, k=None, pairs=0, h=None):
     """-log10 of an approximate false-match probability.
 
-    Two values fix a and b; each further value must land within one rounding
-    step of the prediction. For data with spread x_sd that happens with
-    probability about step / (x_sd * sqrt(2*pi)) per value. Multiplied by the
-    number of windows searched.
+    Two values fix a and b; each further value must land within its tolerance
+    (h, half its rounding step) of the prediction; for data with spread x_sd that
+    happens with probability about 2h / (x_sd * sqrt(2*pi)) per value. When only
+    k of n values fit, the choice of which k and the pairs tried are counted in.
+    Multiplied by the number of windows searched.
     """
-    p1 = min(1.0, step / (x_sd * math.sqrt(2 * math.pi)))
-    if p1 >= 1.0:
+    k = n if k is None else k
+    if h is None:
+        h = np.full(max(k, 1), step / 2)
+    p = np.minimum(1.0, 2 * np.asarray(h, float) / (x_sd * math.sqrt(2 * math.pi)))
+    if (p >= 1).all() or k < 3:
         return 0.0
-    log10p = (n - 2) * math.log10(p1) + math.log10(max(windows_searched, 1))
+    logp = np.sort(np.log10(np.maximum(np.broadcast_to(p, (k,)), 1e-300)))
+    # a and b are paid for by the two most precise values, not two average ones
+    log10p = float(logp[2:].sum()) + math.log10(max(windows_searched, 1))
+    if k < n:
+        log10p += _log10_comb(n, k) + math.log10(max(pairs, 1))
     return max(0.0, -log10p)
 
 
-def match(x, step, names, data, index: Index):
-    """Best match for one published column, or None if stage 1 finds nothing."""
+def _evaluate(x, h, cands, index, names, searched, best):
+    n = x.size
+    for r, si, seed, off, stride in cands:
+        w = index.window(si, seed, off, stride, n)
+        if w is None:
+            continue
+        a, b, inl, pairs = robust_fit(x, w, h)
+        k = int(inl.sum())
+        if k < 3:
+            continue
+        resid = np.abs(x - a - b * w)
+        exact = k == n
+        enough = k >= MIN_K and k >= math.ceil(MIN_SHARE * n)
+        # only the spread the stream explains: repeats and outliers are not evidence for it
+        spread = min(float(x.std()), abs(b) * float(w[inl].std()))
+        enough = enough and spread > 0
+        st = strength(n, None, spread, searched, k=k, pairs=pairs, h=h[inl]) if enough else 0.0
+        m = Match(names[si], int(seed), int(off), int(stride), float(r), float(a), float(b),
+                  float(resid[inl].max()), float(h[inl].max()), bool(exact), float(st),
+                  bool(enough and st >= FLAG_STRENGTH), k, n, index.source)
+        if best is None or (m.flagged, m.strength, m.k, m.r) > (best.flagged, best.strength, best.k, best.r):
+            best = m
+        if m.flagged and exact:
+            break
+    return best
+
+
+def match(x, step, names, data, index: Index, deep: DeepIndex | None = None, orig=None):
+    """Best match for one published column, or None.
+
+    step: one rounding step, or one per value (infer_steps). orig: the values as
+    published when x is derived from them (fractional part, log), for the
+    floating-point floor on each tolerance.
+    """
     x = np.asarray(x, float)
     n = x.size
-    cands, searched = screen(x, index)
-    half = step / 2
-    tol = half * (1 + 1e-9) + 1e-12 * max(1.0, np.abs(x).max())
-    best = None
-    for r, si, seed, off, stride in cands:
-        w = data[si, seed, off: off + stride * (n - 1) + 1: stride]
-        a, b, t = minimax_fit(x, w)
-        exact = t <= tol
-        st = strength(n, step, x.std(), searched) if exact else 0.0
-        m = Match(names[si], int(seed), int(off), int(stride), float(r), float(a), float(b),
-                  float(t), float(half), bool(exact), float(st), bool(exact and st >= FLAG_STRENGTH))
-        if best is None or (m.exact_fit, m.strength, m.r) > (best.exact_fit, best.strength, best.r):
-            best = m
-        if m.flagged:
-            break
+    steps = np.broadcast_to(np.asarray(step, float), (n,)).astype(float)
+    mag = np.abs(np.asarray(orig, float)) if orig is not None else np.abs(x)
+    h = np.maximum(steps / 2, 8 * EPS * np.maximum(1.0, mag))
+
+    best, searched = None, 0
+    sources = [index] + ([deep] if deep is not None else [])
+    for src in sources:
+        cands, s = screen(x, src)
+        searched += s
+        best = _evaluate(x, h, cands, src, names, searched, best)
+        if best and best.flagged and best.exact_fit:
+            return best
+    if best and best.flagged:
+        return best
+    # chunked screen: one edited value cannot hide the match
+    clen = min(CHUNK, n // 2)          # short columns get shorter chunks (at least 6 values)
+    if clen >= 6:
+        positions = np.unique(np.linspace(0, n - clen, CHUNK_POS).round().astype(int))
+        for src in sources:
+            chunk_cands = []
+            for pos in positions:
+                cands, s = screen(x[pos:pos + clen], src, threshold=CHUNK_R, strides=[1])
+                searched += s
+                chunk_cands += [(r, si, seed, off - pos, 1) for r, si, seed, off, _ in cands if off - pos >= 0]
+            chunk_cands = sorted(set(chunk_cands), reverse=True)[:TOP_K]
+            best = _evaluate(x, h, chunk_cands, src, names, searched, best)
+            if best and best.flagged:
+                return best
     return best
 
 

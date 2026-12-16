@@ -12,6 +12,9 @@ matches (strength >= 6) are printed and written.
 usage: python3 -I run_workbook.py <workbook.xlsx> <seedlib.npz> <out.json> [label] [sheets] [max_blocks]
   sheets      comma-separated sheet names to test (default: all)
   max_blocks  test at most this many blocks per run of cells (default: all)
+
+Memory: Index + DeepIndex take ~3 GB; run one scan at a time on a 7 GB machine
+(two concurrent scans were OOM-killed on 2026-12-15).
 """
 import json
 import os
@@ -49,21 +52,22 @@ def runs(values):
 
 
 def forms(cells):
+    """(form, values, per-value rounding steps, values as published)."""
     x = np.array(cells, float)
-    step = matcher.infer_step(repr(v) for v in cells)
-    yield "raw", x, step
+    steps = matcher.infer_steps([repr(v) for v in cells])
+    yield "raw", x, steps, x
     if np.all(x > 0):
-        lx = np.log(x)
-        # rounding of x maps to about step/x in log space; use the largest
-        yield "log", lx, step / x.min()
+        # rounding of x maps to step/x in log space, value by value
+        yield "log", np.log(x), steps / x, x
     ip = np.floor(x)
-    if np.unique(ip).size > 1 and step < 0.5:
-        yield "frac", x - ip, step
+    if np.unique(ip).size > 1 and steps.max() < 0.5:
+        yield "frac", x - ip, steps, x
 
 
 def main(path, lib, out_path, label="", sheets="", max_blocks=""):
     names, data = seedlib.load(lib)
     idx = matcher.Index(data)
+    deep = matcher.DeepIndex(names)
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
     want = [s.strip() for s in sheets.split(",") if s.strip()]
     max_b = int(max_blocks) if max_blocks else None
@@ -83,21 +87,23 @@ def main(path, lib, out_path, label="", sheets="", max_blocks=""):
                     block = run[b0:b0 + BLOCK]
                     if len(block) < MIN_N:
                         continue
-                    for form, x, step in forms(block):
+                    for form, x, steps, orig in forms(block):
                         if np.unique(x).size < 5 or not np.isfinite(x).all():
                             continue
                         tested += 1
-                        m = matcher.match(x, step, names, data, idx)
+                        m = matcher.match(x, steps, names, data, idx, deep=deep, orig=orig)
                         if m and m.flagged:
                             row0 = start + 1 + b0
                             rec = {"sheet": ws.title, "column": get_column_letter(c),
                                    "rows": f"{row0}-{row0 + len(block) - 1}", "n": len(block),
                                    "form": form, **matcher.as_row(m)}
                             rec["stream"] = str(rec["stream"])
+                            rec["same_output"] = seedlib.same_output(rec["stream"], m.seed)
                             found.append(rec)
                             print(f"  {ws.title}!{rec['column']}{rec['rows']} n={len(block)} {form}: "
                                   f"{rec['stream']} seed {m.seed} offset {m.offset} stride {m.stride} "
-                                  f"b={m.b:.6g} a={m.a:.6g} strength {m.strength:.1f}", flush=True)
+                                  f"b={m.b:.6g} a={m.a:.6g} fit {m.k}/{m.n} strength {m.strength:.1f}"
+                                  + "".join(f" (same numbers: {s})" for s in rec["same_output"]), flush=True)
     json.dump({"file": os.path.basename(path), "label": label, "blocks_tested": tested,
                "flagged": found}, open(out_path, "w"), indent=1)
     print(f"{label}: {tested} blocks tested, {len(found)} flagged, {time.time()-t0:.0f}s")
