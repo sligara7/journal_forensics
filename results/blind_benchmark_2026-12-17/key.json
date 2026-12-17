@@ -1,0 +1,5208 @@
+{
+ "seed": 1,
+ "streams": [
+  "numpy.RandomState.randn",
+  "numpy.default_rng.standard_normal",
+  "python.random.gauss",
+  "R.rnorm",
+  "MATLAB.randn",
+  "numpy.RandomState.rand",
+  "numpy.default_rng.random",
+  "python.random.random",
+  "R.runif",
+  "MATLAB.rand"
+ ],
+ "books": {
+  "book01": {
+   "Source data": {
+    "A": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 0,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_8"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 12,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T3"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 24,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T8"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 36,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_6"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 48,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_7"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 60,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_5"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "viscera_wt"
+    },
+    "B": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "diameter"
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "shucked_wt"
+    },
+    "D": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "shell_wt"
+    },
+    "E": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "length"
+    },
+    "F": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "whole_wt"
+    },
+    "G": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "1882-1941",
+     "header": "height"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "cycle"
+    },
+    "B": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "capacity_mAh"
+    },
+    "C": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "internal_resistance_mOhm"
+    }
+   }
+  },
+  "book02": {
+   "Sheet2": {
+    "A": {
+     "level": "L1",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 1234,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "RAIN"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 1234,
+     "offset": 30,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "SO2"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 1234,
+     "offset": 60,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "O3"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 1234,
+     "offset": 90,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "CO"
+    }
+   },
+   "Fig1": {
+    "A": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PRES"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "O3"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "WSPM"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PM2.5"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "TEMP"
+    },
+    "G": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "SO2"
+    },
+    "H": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "NO2"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "concentration_uM"
+    },
+    "B": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "replicate"
+    },
+    "C": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "absorbance_570nm_OD"
+    },
+    "D": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "viability_percent"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "925-1020",
+     "header": "length"
+    },
+    "B": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "925-1020",
+     "header": "whole_wt"
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "925-1020",
+     "header": "diameter"
+    },
+    "D": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "925-1020",
+     "header": "shell_wt"
+    },
+    "E": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "925-1020",
+     "header": "height"
+    },
+    "F": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "925-1020",
+     "header": "viscera_wt"
+    }
+   }
+  },
+  "book03": {
+   "Table2": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "viscera_wt"
+    },
+    "B": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "shucked_wt"
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "height"
+    },
+    "D": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "whole_wt"
+    },
+    "E": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "length"
+    },
+    "F": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "diameter"
+    },
+    "G": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "3237-3316",
+     "header": "shell_wt"
+    }
+   },
+   "Sheet2": {
+    "A": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "NOx(GT)"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 4,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "AH"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 1,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "C6H6(GT)"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "NO2(GT)"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": true,
+     "change": "walk",
+     "decimals": 1,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "RH"
+    }
+   },
+   "Fig3": {
+    "A": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp1.py",
+     "seed": "1101",
+     "header": "replicate"
+    },
+    "B": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp1.py",
+     "seed": "1101",
+     "header": "substrate_conc_uM"
+    },
+    "C": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp1.py",
+     "seed": "1101",
+     "header": "temperature_C"
+    },
+    "D": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp1.py",
+     "seed": "1101",
+     "header": "initial_rate_uM_per_min"
+    },
+    "E": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp1.py",
+     "seed": "1101",
+     "header": "absorbance_405nm_delta_per_min"
+    }
+   }
+  },
+  "book04": {
+   "Data": {
+    "A": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "width"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 24,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "perimeter"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 48,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "length"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 72,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "area"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 96,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 4,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "compactness"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 120,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "asymmetry"
+    },
+    "G": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 42,
+     "offset": 144,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "groove"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13165-13194",
+     "header": "O3"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13165-13194",
+     "header": "RAIN"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13165-13194",
+     "header": "SO2"
+    }
+   },
+   "Fig5": {
+    "A": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "26-49",
+     "header": "groove"
+    },
+    "B": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "26-49",
+     "header": "length"
+    },
+    "C": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "26-49",
+     "header": "width"
+    },
+    "D": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "26-49",
+     "header": "compactness"
+    },
+    "E": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "26-49",
+     "header": "asymmetry"
+    }
+   },
+   "Fig2a": {
+    "A": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "cycle"
+    },
+    "B": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "time_min"
+    },
+    "C": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "OCR_pmol_per_min"
+    },
+    "D": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "ECAR_mpH_per_min"
+    }
+   }
+  },
+  "book05": {
+   "Fig2b": {
+    "A": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13959-13978",
+     "header": "CO"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13959-13978",
+     "header": "O3"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13959-13978",
+     "header": "DEWP"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "13959-13978",
+     "header": "WSPM"
+    },
+    "E": {
+     "level": "L2",
+     "stream": "python.random.gauss",
+     "seed": 1010131246,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "spliced": true
+    }
+   },
+   "Fig2a": {
+    "A": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "1710-1729",
+     "header": "AP"
+    },
+    "B": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "1710-1729",
+     "header": "AT"
+    },
+    "C": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "1710-1729",
+     "header": "V"
+    },
+    "D": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "1710-1729",
+     "header": "RH"
+    },
+    "E": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "1710-1729",
+     "header": "PE"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "run"
+    },
+    "B": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "temperature_C"
+    },
+    "C": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "catalyst_loading_mol%"
+    },
+    "D": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "replicate"
+    },
+    "E": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "isolated_yield_%"
+    }
+   }
+  },
+  "book06": {
+   "S3": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9353-9448",
+     "header": "PT08.S5(O3)"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9353-9448",
+     "header": "PT08.S2(NMHC)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9353-9448",
+     "header": "T"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9353-9448",
+     "header": "PT08.S1(CO)"
+    },
+    "E": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9353-9448",
+     "header": "NOx(GT)"
+    },
+    "F": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9353-9448",
+     "header": "C6H6(GT)"
+    }
+   },
+   "Fig3": {
+    "A": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "day"
+    },
+    "B": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "length_mm"
+    },
+    "C": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "width_mm"
+    },
+    "D": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp1.py",
+     "seed": null,
+     "header": "volume_mm3"
+    }
+   },
+   "S2": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "NOx(GT)"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "PT08.S1(CO)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "CO(GT)"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "AH"
+    },
+    "E": {
+     "level": "real-derived",
+     "from": "D",
+     "a": 0,
+     "b": 1000
+    },
+    "F": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "T"
+    },
+    "G": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "PT08.S5(O3)"
+    },
+    "H": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7502-7597",
+     "header": "PT08.S3(NOx)"
+    }
+   }
+  },
+  "book07": {
+   "Fig5": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "844-867",
+     "header": "total sulfur dioxide"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "844-867",
+     "header": "alcohol"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "844-867",
+     "header": "pH"
+    },
+    "D": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "844-867",
+     "header": "chlorides"
+    }
+   },
+   "Fig3": {
+    "A": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 2024,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T3"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 2024,
+     "offset": 150,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T_out"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 2024,
+     "offset": 300,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T5"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 2024,
+     "offset": 450,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "lights"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 2024,
+     "offset": 600,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "Appliances"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 2024,
+     "offset": 750,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "Press_mm_hg"
+    }
+   },
+   "Table2": {
+    "A": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "66-113",
+     "header": "perimeter_mean"
+    },
+    "B": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "66-113",
+     "header": "fractal_dim_worst"
+    },
+    "C": {
+     "level": "L2",
+     "stream": "MATLAB.randn",
+     "seed": 2013996505,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "spliced": true
+    },
+    "D": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "66-113",
+     "header": "radius_se"
+    },
+    "E": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "66-113",
+     "header": "fractal_dim_se"
+    },
+    "F": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "66-113",
+     "header": "smoothness_se"
+    }
+   },
+   "Fig2b": {
+    "A": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp4.py",
+     "seed": "4404",
+     "header": "gauge_diameter_mm"
+    },
+    "B": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp4.py",
+     "seed": "4404",
+     "header": "ultimate_tensile_strength_MPa"
+    },
+    "C": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp4.py",
+     "seed": "4404",
+     "header": "yield_strength_0p2pct_MPa"
+    },
+    "D": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp4.py",
+     "seed": "4404",
+     "header": "elongation_at_break_pct"
+    }
+   },
+   "S3": {
+    "A": {
+     "level": "L3",
+     "stream": "numpy.default_rng() with no seed",
+     "seed": null,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "NO2"
+    },
+    "B": {
+     "level": "L3",
+     "stream": "numpy.default_rng() with no seed",
+     "seed": null,
+     "offset": 80,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "O3"
+    },
+    "C": {
+     "level": "L3",
+     "stream": "numpy.default_rng() with no seed",
+     "seed": null,
+     "offset": 160,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PM10"
+    },
+    "D": {
+     "level": "L3",
+     "stream": "numpy.default_rng() with no seed",
+     "seed": null,
+     "offset": 240,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "CO"
+    }
+   }
+  },
+  "book08": {
+   "Table2": {
+    "A": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "20759-20770",
+     "header": "RAIN"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "20759-20770",
+     "header": "CO"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "20759-20770",
+     "header": "NO2"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "20759-20770",
+     "header": "O3"
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "20759-20770",
+     "header": "PM2.5"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "PT08.S2(NMHC)"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "CO(GT)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "AH"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "NO2(GT)"
+    },
+    "E": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "PT08.S1(CO)"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "numpy.RandomState.rand",
+     "seed": 31415,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 0,
+     "spliced": true
+    },
+    "G": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "C6H6(GT)"
+    },
+    "H": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "4017-4112",
+     "header": "NOx(GT)"
+    }
+   },
+   "Fig4c": {
+    "A": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "time_min"
+    },
+    "B": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "WT_rep1_OD600"
+    },
+    "C": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "WT_rep2_OD600"
+    },
+    "D": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "WT_rep3_OD600"
+    },
+    "E": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "deltaX_rep1_OD600"
+    },
+    "F": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "deltaX_rep2_OD600"
+    },
+    "G": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "deltaX_rep3_OD600"
+    },
+    "H": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "compX_rep1_OD600"
+    },
+    "I": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "compX_rep2_OD600"
+    },
+    "J": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp4.py",
+     "seed": null,
+     "header": "compX_rep3_OD600"
+    }
+   }
+  },
+  "book09": {
+   "Fig2b": {
+    "A": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "7006-7025",
+     "header": "DEWP"
+    },
+    "B": {
+     "level": "real-derived",
+     "from": "A",
+     "a": 32,
+     "b": 1.8
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "7006-7025",
+     "header": "RAIN"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "7006-7025",
+     "header": "CO"
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "7006-7025",
+     "header": "SO2"
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "7006-7025",
+     "header": "PM10"
+    }
+   },
+   "Fig5": {
+    "A": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "age_years"
+    },
+    "B": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "GAD7_pre_score_0-21"
+    },
+    "C": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "GAD7_post_score_0-21"
+    },
+    "D": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "EQVAS_pre_score_0-100"
+    },
+    "E": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "EQVAS_post_score_0-100"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3367-3566",
+     "header": "V"
+    },
+    "B": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3367-3566",
+     "header": "AP"
+    },
+    "C": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3367-3566",
+     "header": "PE"
+    },
+    "D": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3367-3566",
+     "header": "AT"
+    },
+    "E": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3367-3566",
+     "header": "RH"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "4223-4342",
+     "header": "WSPM"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "4223-4342",
+     "header": "PRES"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "4223-4342",
+     "header": "TEMP"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "4223-4342",
+     "header": "CO"
+    }
+   },
+   "Sheet2": {
+    "A": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 5,
+     "mimics": "earthquakes (USGS)",
+     "header": "dmin"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 2,
+     "mimics": "earthquakes (USGS)",
+     "header": "gap"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 4,
+     "mimics": "earthquakes (USGS)",
+     "header": "depth"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 0,
+     "mimics": "earthquakes (USGS)",
+     "header": "nst"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 4,
+     "mimics": "earthquakes (USGS)",
+     "header": "rms"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 6,
+     "mimics": "earthquakes (USGS)",
+     "header": "latitude"
+    },
+    "G": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 6,
+     "mimics": "earthquakes (USGS)",
+     "header": "magError"
+    }
+   }
+  },
+  "book10": {
+   "Fig4c": {
+    "A": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "red wine chemistry (UCI Wine Quality)",
+     "header": "citric acid"
+    },
+    "B": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 30,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "red wine chemistry (UCI Wine Quality)",
+     "header": "sulphates"
+    },
+    "C": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 60,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "red wine chemistry (UCI Wine Quality)",
+     "header": "volatile acidity"
+    },
+    "D": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 90,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "red wine chemistry (UCI Wine Quality)",
+     "header": "residual sugar"
+    },
+    "E": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "mimics": "red wine chemistry (UCI Wine Quality)",
+     "header": "density"
+    },
+    "F": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 150,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "red wine chemistry (UCI Wine Quality)",
+     "header": "fixed acidity"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "83-202",
+     "header": "asymmetry"
+    },
+    "B": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "83-202",
+     "header": "perimeter"
+    },
+    "C": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "83-202",
+     "header": "groove"
+    },
+    "D": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "83-202",
+     "header": "compactness"
+    },
+    "E": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "83-202",
+     "header": "width"
+    },
+    "F": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "83-202",
+     "header": "length"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "height_cm"
+    },
+    "B": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp2.py",
+     "seed": null,
+     "header": "leaf_count"
+    }
+   },
+   "Sheet1": {
+    "A": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2023,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_9"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2023,
+     "offset": 150,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "Windspeed"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2023,
+     "offset": 300,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T_out"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2023,
+     "offset": 450,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T4"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2023,
+     "offset": 600,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "Visibility"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2023,
+     "offset": 750,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_3"
+    }
+   }
+  },
+  "book11": {
+   "S2": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "3809-3848",
+     "header": "sulphates"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "3809-3848",
+     "header": "volatile acidity"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "3809-3848",
+     "header": "alcohol"
+    },
+    "D": {
+     "level": "real-derived",
+     "from": "C",
+     "a": 273.15,
+     "b": 1
+    },
+    "E": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "3809-3848",
+     "header": "total sulfur dioxide"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "viscera_wt"
+    },
+    "B": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "whole_wt"
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "height"
+    },
+    "D": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "shell_wt"
+    },
+    "E": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "shucked_wt"
+    },
+    "F": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "length"
+    },
+    "G": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2029-2124",
+     "header": "diameter"
+    }
+   },
+   "Raw": {
+    "A": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp5.py",
+     "seed": "5505",
+     "header": "age_years"
+    },
+    "B": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp5.py",
+     "seed": "5505",
+     "header": "sbp_baseline_mmHg"
+    },
+    "C": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp5.py",
+     "seed": "5505",
+     "header": "dbp_baseline_mmHg"
+    },
+    "D": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp5.py",
+     "seed": "5505",
+     "header": "sbp_week12_mmHg"
+    },
+    "E": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp5.py",
+     "seed": "5505",
+     "header": "dbp_week12_mmHg"
+    }
+   },
+   "Fig4c": {
+    "A": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "27-42",
+     "header": "compactness"
+    },
+    "B": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "27-42",
+     "header": "asymmetry"
+    },
+    "C": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "27-42",
+     "header": "area"
+    },
+    "D": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "27-42",
+     "header": "perimeter"
+    },
+    "E": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "27-42",
+     "header": "groove"
+    }
+   },
+   "S1": {
+    "A": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 5,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "density"
+    },
+    "B": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 2,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "residual sugar"
+    },
+    "C": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 0,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "total sulfur dioxide"
+    },
+    "D": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 2,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "pH"
+    },
+    "E": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 2,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "sulphates"
+    },
+    "F": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 3,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "volatile acidity"
+    },
+    "G": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 2,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "citric acid"
+    },
+    "H": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 910598059,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 1,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "alcohol"
+    }
+   }
+  },
+  "book12": {
+   "Fig3": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4584-4607",
+     "header": "fixed acidity"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4584-4607",
+     "header": "residual sugar"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4584-4607",
+     "header": "pH"
+    },
+    "D": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4584-4607",
+     "header": "density"
+    },
+    "E": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4584-4607",
+     "header": "chlorides"
+    },
+    "F": {
+     "level": "real-derived",
+     "from": "E",
+     "a": 0,
+     "b": 0.001
+    },
+    "G": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4584-4607",
+     "header": "alcohol"
+    }
+   },
+   "S2": {
+    "A": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 31415,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 31415,
+     "offset": 24,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "NO2"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 31415,
+     "offset": 48,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "CO"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 31415,
+     "offset": 72,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "WSPM"
+    }
+   },
+   "Fig4c": {
+    "A": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp2.py",
+     "seed": "2202",
+     "header": "week"
+    },
+    "B": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp2.py",
+     "seed": "2202",
+     "header": "body_weight_g"
+    }
+   }
+  },
+  "book13": {
+   "Fig3": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "969-998",
+     "header": "shucked_wt"
+    },
+    "B": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "969-998",
+     "header": "viscera_wt"
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "969-998",
+     "header": "length"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "area"
+    },
+    "B": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "width"
+    },
+    "C": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 240,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "compactness"
+    },
+    "D": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 360,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "asymmetry"
+    },
+    "E": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 480,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "perimeter"
+    },
+    "F": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 600,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "length"
+    },
+    "G": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 720,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "groove"
+    }
+   },
+   "S2": {
+    "A": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "hour_of_night"
+    },
+    "B": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "delta_power_uV2"
+    },
+    "C": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "theta_power_uV2"
+    },
+    "D": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "alpha_power_uV2"
+    },
+    "E": {
+     "level": "L5",
+     "model": "sonnet",
+     "script": "exp3.py",
+     "seed": null,
+     "header": "beta_power_uV2"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "6545-6584",
+     "header": "AP"
+    },
+    "B": {
+     "level": "real-derived",
+     "from": "A",
+     "a": 32,
+     "b": 1.8
+    },
+    "C": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "6545-6584",
+     "header": "RH"
+    },
+    "D": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "6545-6584",
+     "header": "AT"
+    },
+    "E": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "6545-6584",
+     "header": "V"
+    },
+    "F": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "6545-6584",
+     "header": "PE"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "residual sugar"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "density"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "pH"
+    },
+    "D": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "total sulfur dioxide"
+    },
+    "E": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "free sulfur dioxide"
+    },
+    "F": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "sulphates"
+    },
+    "G": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 31415,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "spliced": true
+    },
+    "H": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "citric acid"
+    },
+    "I": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4187-4282",
+     "header": "volatile acidity"
+    }
+   }
+  },
+  "book14": {
+   "S2": {
+    "A": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "wavelength_nm"
+    },
+    "B": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "S1_10uM_abs_AU"
+    },
+    "C": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "S2_25uM_abs_AU"
+    },
+    "D": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "S3_50uM_abs_AU"
+    },
+    "E": {
+     "level": "L5",
+     "model": "opus",
+     "script": "exp5.py",
+     "seed": null,
+     "header": "S4_75uM_abs_AU"
+    }
+   },
+   "Fig1": {
+    "A": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "concave_points_worst"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 20,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "compactness_mean"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 40,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "smoothness_worst"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 60,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "perimeter_mean"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 80,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "fractal_dim_worst"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 100,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "fractal_dim_se"
+    },
+    "G": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "radius_mean"
+    },
+    "H": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 31415,
+     "offset": 140,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "texture_se"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": true,
+     "change": "smoothed",
+     "decimals": 2,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "SO2"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": true,
+     "change": "smoothed",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PRES"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": true,
+     "change": "smoothed",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": true,
+     "change": "smoothed",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PM2.5"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": true,
+     "change": "smoothed",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "WSPM"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": true,
+     "change": "smoothed",
+     "decimals": 0,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "CO"
+    }
+   },
+   "Raw": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "625-774",
+     "header": "residual sugar"
+    },
+    "B": {
+     "level": "real-derived",
+     "from": "A",
+     "a": 0,
+     "b": 100
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "625-774",
+     "header": "pH"
+    },
+    "D": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "625-774",
+     "header": "alcohol"
+    },
+    "E": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "625-774",
+     "header": "sulphates"
+    },
+    "F": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "625-774",
+     "header": "citric acid"
+    }
+   },
+   "S3": {
+    "A": {
+     "level": "real",
+     "source": "earthquakes (USGS)",
+     "rows": "4192-4311",
+     "header": "horizontalError"
+    },
+    "B": {
+     "level": "real",
+     "source": "earthquakes (USGS)",
+     "rows": "4192-4311",
+     "header": "latitude"
+    },
+    "C": {
+     "level": "real",
+     "source": "earthquakes (USGS)",
+     "rows": "4192-4311",
+     "header": "depth"
+    },
+    "D": {
+     "level": "real",
+     "source": "earthquakes (USGS)",
+     "rows": "4192-4311",
+     "header": "nst"
+    },
+    "E": {
+     "level": "real",
+     "source": "earthquakes (USGS)",
+     "rows": "4192-4311",
+     "header": "magNst"
+    }
+   }
+  },
+  "book15": {
+   "Fig5": {
+    "A": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "RAIN"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "NO2"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "PM2.5"
+    },
+    "D": {
+     "level": "real-derived",
+     "from": "C",
+     "a": 0,
+     "b": 2.54
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "TEMP"
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "SO2"
+    },
+    "G": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "WSPM"
+    },
+    "H": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "PM10"
+    },
+    "I": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "16960-16999",
+     "header": "PRES"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp3.py",
+     "seed": "3303",
+     "header": "technical_replicate"
+    },
+    "B": {
+     "level": "L5",
+     "model": "haiku",
+     "script": "exp3.py",
+     "seed": "3303",
+     "header": "ct_cycles"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "PRES"
+    },
+    "B": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "C": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "SO2"
+    },
+    "D": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 2,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "RAIN"
+    },
+    "E": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "TEMP"
+    },
+    "F": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "PM10"
+    },
+    "G": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "NO2"
+    },
+    "H": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 1032912167,
+     "offset": 0,
+     "reseeded": true,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "WSPM"
+    }
+   },
+   "Fig4c": {
+    "A": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "area"
+    },
+    "B": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "groove"
+    },
+    "C": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "perimeter"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "MATLAB.randn",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "spliced": true
+    },
+    "E": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "length"
+    },
+    "F": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "width"
+    },
+    "G": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "compactness"
+    },
+    "H": {
+     "level": "real",
+     "source": "wheat kernels (UCI Seeds)",
+     "rows": "80-103",
+     "header": "asymmetry"
+    }
+   },
+   "S2": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4331-4342",
+     "header": "sulphates"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4331-4342",
+     "header": "density"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4331-4342",
+     "header": "free sulfur dioxide"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "R.rnorm",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "spliced": true
+    },
+    "E": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4331-4342",
+     "header": "chlorides"
+    },
+    "F": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4331-4342",
+     "header": "fixed acidity"
+    },
+    "G": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "4331-4342",
+     "header": "alcohol"
+    }
+   }
+  },
+  "book16": {
+   "Sheet2": {
+    "A": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T9"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 999,
+     "offset": 150,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "RH_1"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 999,
+     "offset": 300,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T3"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 999,
+     "offset": 450,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T1"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "numpy.RandomState.randn",
+     "seed": 999,
+     "offset": 600,
+     "reseeded": false,
+     "change": "sorted",
+     "decimals": 2,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "lights"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "TEMP"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 300,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "SO2"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 600,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "RAIN"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 900,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PM2.5"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 1200,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PRES"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 1500,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "NO2"
+    },
+    "G": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 0,
+     "offset": 1800,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Dingling (UCI Beijing)",
+     "header": "PM10"
+    }
+   },
+   "Fig3": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7585-7614",
+     "header": "RH"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7585-7614",
+     "header": "NOx(GT)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7585-7614",
+     "header": "CO(GT)"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "7585-7614",
+     "header": "T"
+    }
+   },
+   "Table2": {
+    "A": {
+     "level": "L4",
+     "stream": "R.rnorm",
+     "seed": 12345,
+     "offset": 0,
+     "reseeded": true,
+     "change": "jitter",
+     "decimals": 3,
+     "mimics": "abalone (UCI Abalone)",
+     "header": "shell_wt"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "R.rnorm",
+     "seed": 12345,
+     "offset": 0,
+     "reseeded": true,
+     "change": "jitter",
+     "decimals": 3,
+     "mimics": "abalone (UCI Abalone)",
+     "header": "length"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "R.rnorm",
+     "seed": 12345,
+     "offset": 0,
+     "reseeded": true,
+     "change": "jitter",
+     "decimals": 4,
+     "mimics": "abalone (UCI Abalone)",
+     "header": "whole_wt"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "R.rnorm",
+     "seed": 12345,
+     "offset": 0,
+     "reseeded": true,
+     "change": "jitter",
+     "decimals": 4,
+     "mimics": "abalone (UCI Abalone)",
+     "header": "viscera_wt"
+    }
+   }
+  },
+  "book17": {
+   "Table2": {
+    "A": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "14042-14137",
+     "header": "RH_9"
+    },
+    "B": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "14042-14137",
+     "header": "RH_out"
+    },
+    "C": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "14042-14137",
+     "header": "RH_8"
+    },
+    "D": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "14042-14137",
+     "header": "T_out"
+    },
+    "E": {
+     "level": "L2",
+     "stream": "MATLAB.randn",
+     "seed": 856280497,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "spliced": true
+    }
+   },
+   "Fig2a": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2190-2309",
+     "header": "sulphates"
+    },
+    "B": {
+     "level": "real-derived",
+     "from": "A",
+     "a": 0,
+     "b": 0.001
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2190-2309",
+     "header": "volatile acidity"
+    },
+    "D": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2190-2309",
+     "header": "chlorides"
+    }
+   },
+   "S2": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "434-457",
+     "header": "viscera_wt"
+    },
+    "B": {
+     "level": "L2",
+     "stream": "MATLAB.randn",
+     "seed": 142532987,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "spliced": true
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "434-457",
+     "header": "length"
+    },
+    "D": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "434-457",
+     "header": "shucked_wt"
+    },
+    "E": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "434-457",
+     "header": "whole_wt"
+    },
+    "F": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "434-457",
+     "header": "height"
+    },
+    "G": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "434-457",
+     "header": "diameter"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "earthquakes (USGS)",
+     "header": "magNst"
+    },
+    "B": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 200,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "earthquakes (USGS)",
+     "header": "horizontalError"
+    },
+    "C": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 400,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "earthquakes (USGS)",
+     "header": "nst"
+    },
+    "D": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 600,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "earthquakes (USGS)",
+     "header": "longitude"
+    },
+    "E": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 800,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "earthquakes (USGS)",
+     "header": "depthError"
+    },
+    "F": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 1000,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "mimics": "earthquakes (USGS)",
+     "header": "dmin"
+    },
+    "G": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 1200,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "earthquakes (USGS)",
+     "header": "depth"
+    },
+    "H": {
+     "level": "L2",
+     "stream": "R.rnorm",
+     "seed": 249806283,
+     "offset": 1400,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "earthquakes (USGS)",
+     "header": "latitude"
+    }
+   }
+  },
+  "book18": {
+   "S1": {
+    "A": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "TEMP"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "NO2"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "DEWP"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "RAIN"
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "SO2"
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "WSPM"
+    },
+    "G": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "CO"
+    },
+    "H": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "6166-6181",
+     "header": "PRES"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "2127-2222",
+     "header": "RH"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "2127-2222",
+     "header": "PT08.S4(NO2)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "2127-2222",
+     "header": "PT08.S5(O3)"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "2127-2222",
+     "header": "T"
+    },
+    "E": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "2127-2222",
+     "header": "CO(GT)"
+    },
+    "F": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "2127-2222",
+     "header": "NO2(GT)"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "TEMP"
+    },
+    "B": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 150,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "C": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 300,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "O3"
+    },
+    "D": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 450,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PM10"
+    }
+   }
+  },
+  "book19": {
+   "S2": {
+    "A": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T4"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 48,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T5"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 96,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "Windspeed"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 144,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "T8"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 42,
+     "offset": 192,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 2,
+     "mimics": "building sensors (UCI Appliances energy)",
+     "header": "Appliances"
+    }
+   },
+   "S3": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "142-341",
+     "header": "density"
+    },
+    "B": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "142-341",
+     "header": "chlorides"
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "142-341",
+     "header": "alcohol"
+    },
+    "D": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "142-341",
+     "header": "pH"
+    },
+    "E": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "142-341",
+     "header": "citric acid"
+    }
+   }
+  },
+  "book20": {
+   "Fig2a": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "517-596",
+     "header": "residual sugar"
+    },
+    "B": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "517-596",
+     "header": "sulphates"
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "517-596",
+     "header": "free sulfur dioxide"
+    },
+    "D": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "517-596",
+     "header": "pH"
+    },
+    "E": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "517-596",
+     "header": "total sulfur dioxide"
+    },
+    "F": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "517-596",
+     "header": "density"
+    }
+   },
+   "Fig4c": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "699-728",
+     "header": "pH"
+    },
+    "B": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "699-728",
+     "header": "alcohol"
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "699-728",
+     "header": "citric acid"
+    },
+    "D": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "699-728",
+     "header": "fixed acidity"
+    },
+    "E": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "699-728",
+     "header": "volatile acidity"
+    },
+    "F": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "699-728",
+     "header": "sulphates"
+    }
+   },
+   "Fig1": {
+    "A": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 1,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "NO2(GT)"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 1,
+     "offset": 96,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "T"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 1,
+     "offset": 192,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "CO(GT)"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 1,
+     "offset": 288,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "PT08.S1(CO)"
+    }
+   }
+  },
+  "book21": {
+   "Fig2b": {
+    "A": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 6,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "symmetry_se"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 20,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 4,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "texture_se"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 40,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "concave_points_worst"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 60,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 6,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "compactness_se"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 80,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 2,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "perimeter_worst"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 100,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "fractal_dim_mean"
+    },
+    "G": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 123,
+     "offset": 120,
+     "reseeded": false,
+     "change": "walk",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "concave_points_mean"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "width"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 48,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "perimeter"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 96,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "length"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 144,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "area"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 192,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "asymmetry"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 999,
+     "offset": 240,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 4,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "compactness"
+    }
+   },
+   "S3": {
+    "A": {
+     "level": "L4",
+     "stream": "R.runif",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": false,
+     "change": "smoothed",
+     "decimals": 3,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "chlorides"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "R.runif",
+     "seed": 123,
+     "offset": 80,
+     "reseeded": false,
+     "change": "smoothed",
+     "decimals": 0,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "total sulfur dioxide"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "R.runif",
+     "seed": 123,
+     "offset": 160,
+     "reseeded": false,
+     "change": "smoothed",
+     "decimals": 0,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "free sulfur dioxide"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "R.runif",
+     "seed": 123,
+     "offset": 240,
+     "reseeded": false,
+     "change": "smoothed",
+     "decimals": 5,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "density"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "R.runif",
+     "seed": 123,
+     "offset": 320,
+     "reseeded": false,
+     "change": "smoothed",
+     "decimals": 3,
+     "mimics": "white wine chemistry (UCI Wine Quality)",
+     "header": "volatile acidity"
+    }
+   },
+   "Sheet1": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "6541-6560",
+     "header": "RH"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "6541-6560",
+     "header": "C6H6(GT)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "6541-6560",
+     "header": "CO(GT)"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "6541-6560",
+     "header": "PT08.S1(CO)"
+    },
+    "E": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "6541-6560",
+     "header": "NO2(GT)"
+    },
+    "F": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "6541-6560",
+     "header": "NOx(GT)"
+    }
+   }
+  },
+  "book22": {
+   "Table1": {
+    "A": {
+     "level": "L1",
+     "stream": "numpy.RandomState.rand",
+     "seed": 1234,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "asymmetry"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "numpy.RandomState.rand",
+     "seed": 1234,
+     "offset": 40,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "width"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "numpy.RandomState.rand",
+     "seed": 1234,
+     "offset": 80,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "length"
+    }
+   },
+   "Sheet1": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "392-411",
+     "header": "residual sugar"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "392-411",
+     "header": "volatile acidity"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "392-411",
+     "header": "total sulfur dioxide"
+    },
+    "D": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "392-411",
+     "header": "sulphates"
+    },
+    "E": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "392-411",
+     "header": "free sulfur dioxide"
+    },
+    "F": {
+     "level": "real-derived",
+     "from": "E",
+     "a": 273.15,
+     "b": 1
+    },
+    "G": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "392-411",
+     "header": "alcohol"
+    }
+   }
+  },
+  "book23": {
+   "Fig3": {
+    "A": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 1,
+     "offset": 0,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 0,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "CO"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 1,
+     "offset": 150,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 6,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "TEMP"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 1,
+     "offset": 300,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 1,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "MATLAB.rand",
+     "seed": 1,
+     "offset": 450,
+     "reseeded": false,
+     "change": "log",
+     "decimals": 1,
+     "mimics": "air station Aotizhongxin (UCI Beijing)",
+     "header": "WSPM"
+    }
+   },
+   "Fig4c": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "142-441",
+     "header": "AH"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "142-441",
+     "header": "RH"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "142-441",
+     "header": "PT08.S3(NOx)"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "142-441",
+     "header": "NOx(GT)"
+    },
+    "E": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "142-441",
+     "header": "CO(GT)"
+    },
+    "F": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "142-441",
+     "header": "PT08.S5(O3)"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "33295-33324",
+     "header": "CO"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "33295-33324",
+     "header": "WSPM"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "33295-33324",
+     "header": "NO2"
+    }
+   },
+   "S2": {
+    "A": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "26722-26741",
+     "header": "DEWP"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "26722-26741",
+     "header": "RAIN"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "26722-26741",
+     "header": "PM2.5"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "26722-26741",
+     "header": "SO2"
+    },
+    "E": {
+     "level": "real-derived",
+     "from": "D",
+     "a": 0,
+     "b": 100
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "26722-26741",
+     "header": "NO2"
+    }
+   }
+  },
+  "book24": {
+   "Table1": {
+    "A": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "22179-22274",
+     "header": "SO2"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "22179-22274",
+     "header": "RAIN"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "22179-22274",
+     "header": "WSPM"
+    },
+    "D": {
+     "level": "real-derived",
+     "from": "C",
+     "a": 0,
+     "b": 2.54
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "22179-22274",
+     "header": "PRES"
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "22179-22274",
+     "header": "CO"
+    },
+    "G": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "22179-22274",
+     "header": "PM10"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "RAIN"
+    },
+    "B": {
+     "level": "real-derived",
+     "from": "A",
+     "a": 0,
+     "b": 2.54
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "PRES"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "WSPM"
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "O3"
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "PM2.5"
+    },
+    "G": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "PM10"
+    },
+    "H": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "DEWP"
+    },
+    "I": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "20669-20688",
+     "header": "SO2"
+    }
+   },
+   "Fig5": {
+    "A": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 86120975,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "B": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 86120975,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "RAIN"
+    },
+    "C": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 86120975,
+     "offset": 240,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "CO"
+    }
+   }
+  },
+  "book25": {
+   "Fig2b": {
+    "A": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "compactness"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 30,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "width"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 60,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "asymmetry"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 90,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "length"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "area"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 150,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "groove"
+    },
+    "G": {
+     "level": "L1",
+     "stream": "numpy.RandomState.randn",
+     "seed": 1234,
+     "offset": 180,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "wheat kernels (UCI Seeds)",
+     "header": "perimeter"
+    }
+   },
+   "Table2": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "free sulfur dioxide"
+    },
+    "B": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "volatile acidity"
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "sulphates"
+    },
+    "D": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "pH"
+    },
+    "E": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "citric acid"
+    },
+    "F": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "total sulfur dioxide"
+    },
+    "G": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "density"
+    },
+    "H": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "86-105",
+     "header": "alcohol"
+    }
+   }
+  },
+  "book26": {
+   "Fig4c": {
+    "A": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "WSPM"
+    },
+    "B": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "O3"
+    },
+    "C": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 240,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "CO"
+    },
+    "D": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 360,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PM2.5"
+    },
+    "E": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 480,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "F": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 600,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "SO2"
+    },
+    "G": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 720,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PRES"
+    },
+    "H": {
+     "level": "L3",
+     "stream": "random.SystemRandom()",
+     "seed": null,
+     "offset": 840,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "RAIN"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "48-347",
+     "header": "texture_worst"
+    },
+    "B": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "48-347",
+     "header": "symmetry_se"
+    },
+    "C": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "48-347",
+     "header": "fractal_dim_se"
+    },
+    "D": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "48-347",
+     "header": "area_worst"
+    },
+    "E": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "48-347",
+     "header": "concavity_se"
+    }
+   },
+   "Fig5": {
+    "A": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "symmetry_worst"
+    },
+    "B": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "concave_points_mean"
+    },
+    "C": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "radius_worst"
+    },
+    "D": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "fractal_dim_mean"
+    },
+    "E": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "concave_points_se"
+    },
+    "F": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "smoothness_mean"
+    },
+    "G": {
+     "level": "real",
+     "source": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "rows": "310-357",
+     "header": "texture_mean"
+    }
+   },
+   "Raw": {
+    "A": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 2023,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "TEMP"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 2023,
+     "offset": 16,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "CO"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 2023,
+     "offset": 32,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "DEWP"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "python.random.gauss",
+     "seed": 2023,
+     "offset": 48,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PM2.5"
+    }
+   }
+  },
+  "book27": {
+   "Raw": {
+    "A": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "8314-8353",
+     "header": "PE"
+    },
+    "B": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "8314-8353",
+     "header": "AT"
+    },
+    "C": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "8314-8353",
+     "header": "AP"
+    },
+    "D": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "8314-8353",
+     "header": "V"
+    },
+    "E": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "8314-8353",
+     "header": "RH"
+    }
+   },
+   "Fig2b": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "292-311",
+     "header": "alcohol"
+    },
+    "B": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "292-311",
+     "header": "residual sugar"
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "292-311",
+     "header": "density"
+    }
+   },
+   "S3": {
+    "A": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "9581-9880",
+     "header": "RH_2"
+    },
+    "B": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "9581-9880",
+     "header": "T2"
+    },
+    "C": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "9581-9880",
+     "header": "Tdewpoint"
+    },
+    "D": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "9581-9880",
+     "header": "T6"
+    },
+    "E": {
+     "level": "real",
+     "source": "building sensors (UCI Appliances energy)",
+     "rows": "9581-9880",
+     "header": "T7"
+    }
+   },
+   "S1": {
+    "A": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "19354-19449",
+     "header": "WSPM"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "19354-19449",
+     "header": "RAIN"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "19354-19449",
+     "header": "PM2.5"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "19354-19449",
+     "header": "DEWP"
+    }
+   }
+  },
+  "book28": {
+   "Sheet2": {
+    "A": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "fractal_dim_worst"
+    },
+    "B": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 96,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "texture_se"
+    },
+    "C": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 192,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "area_se"
+    },
+    "D": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 288,
+     "reseeded": false,
+     "change": "",
+     "decimals": 3,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "perimeter_se"
+    },
+    "E": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 384,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "fractal_dim_se"
+    },
+    "F": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 480,
+     "reseeded": false,
+     "change": "",
+     "decimals": 6,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "smoothness_se"
+    },
+    "G": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 576,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "texture_mean"
+    },
+    "H": {
+     "level": "L2",
+     "stream": "numpy.RandomState.randn",
+     "seed": 2535051,
+     "offset": 672,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "cell nuclei (UCI Breast Cancer Wisconsin)",
+     "header": "area_mean"
+    }
+   },
+   "Fig1": {
+    "A": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "287-586",
+     "header": "pH"
+    },
+    "B": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "287-586",
+     "header": "alcohol"
+    },
+    "C": {
+     "level": "real",
+     "source": "red wine chemistry (UCI Wine Quality)",
+     "rows": "287-586",
+     "header": "free sulfur dioxide"
+    }
+   },
+   "Data": {
+    "A": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "density"
+    },
+    "B": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "residual sugar"
+    },
+    "C": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "sulphates"
+    },
+    "D": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "volatile acidity"
+    },
+    "E": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "chlorides"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "python.random.random",
+     "seed": 999,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 5,
+     "spliced": true
+    },
+    "G": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "citric acid"
+    },
+    "H": {
+     "level": "real",
+     "source": "white wine chemistry (UCI Wine Quality)",
+     "rows": "2921-3120",
+     "header": "alcohol"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "whole_wt"
+    },
+    "B": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "shell_wt"
+    },
+    "C": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "viscera_wt"
+    },
+    "D": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "height"
+    },
+    "E": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "diameter"
+    },
+    "F": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "shucked_wt"
+    },
+    "G": {
+     "level": "real",
+     "source": "abalone (UCI Abalone)",
+     "rows": "2529-2648",
+     "header": "length"
+    }
+   }
+  },
+  "book29": {
+   "Fig2a": {
+    "A": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 123,
+     "offset": 0,
+     "reseeded": false,
+     "change": "mixed",
+     "decimals": 2,
+     "mimics": "power plant (UCI CCPP)",
+     "header": "AP"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 123,
+     "offset": 80,
+     "reseeded": false,
+     "change": "mixed",
+     "decimals": 2,
+     "mimics": "power plant (UCI CCPP)",
+     "header": "AT"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 123,
+     "offset": 160,
+     "reseeded": false,
+     "change": "mixed",
+     "decimals": 2,
+     "mimics": "power plant (UCI CCPP)",
+     "header": "PE"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "numpy.default_rng.standard_normal",
+     "seed": 123,
+     "offset": 240,
+     "reseeded": false,
+     "change": "mixed",
+     "decimals": 2,
+     "mimics": "power plant (UCI CCPP)",
+     "header": "RH"
+    }
+   },
+   "S3": {
+    "A": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "PRES"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "O3"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "WSPM"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "NO2"
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "DEWP"
+    },
+    "F": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "TEMP"
+    },
+    "G": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "RAIN"
+    },
+    "H": {
+     "level": "real",
+     "source": "air station Changping (UCI Beijing)",
+     "rows": "30234-30273",
+     "header": "PM2.5"
+    }
+   },
+   "ED Fig1": {
+    "A": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "784-813",
+     "header": "TEMP"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "784-813",
+     "header": "WSPM"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "R.rnorm",
+     "seed": 31415,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "spliced": true
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "784-813",
+     "header": "PM10"
+    },
+    "E": {
+     "level": "real",
+     "source": "air station Aotizhongxin (UCI Beijing)",
+     "rows": "784-813",
+     "header": "PM2.5"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "CO(GT)"
+    },
+    "B": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 20,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "PT08.S4(NO2)"
+    },
+    "C": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 40,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "NO2(GT)"
+    },
+    "D": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 60,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "PT08.S2(NMHC)"
+    },
+    "E": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 80,
+     "reseeded": false,
+     "change": "",
+     "decimals": 1,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "T"
+    },
+    "F": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 100,
+     "reseeded": false,
+     "change": "",
+     "decimals": 4,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "AH"
+    },
+    "G": {
+     "level": "L1",
+     "stream": "R.runif",
+     "seed": 42,
+     "offset": 120,
+     "reseeded": false,
+     "change": "",
+     "decimals": 0,
+     "mimics": "air sensors (UCI Air Quality)",
+     "header": "NOx(GT)"
+    }
+   }
+  },
+  "book30": {
+   "Fig2b": {
+    "A": {
+     "level": "L1",
+     "stream": "MATLAB.rand",
+     "seed": 31415,
+     "offset": 0,
+     "reseeded": false,
+     "change": "",
+     "decimals": 2,
+     "spliced": true
+    },
+    "B": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3555-3650",
+     "header": "RH"
+    },
+    "C": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3555-3650",
+     "header": "V"
+    },
+    "D": {
+     "level": "real",
+     "source": "power plant (UCI CCPP)",
+     "rows": "3555-3650",
+     "header": "AT"
+    }
+   },
+   "Fig5": {
+    "A": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9291-9338",
+     "header": "RH"
+    },
+    "B": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9291-9338",
+     "header": "CO(GT)"
+    },
+    "C": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9291-9338",
+     "header": "NO2(GT)"
+    },
+    "D": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9291-9338",
+     "header": "PT08.S1(CO)"
+    },
+    "E": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9291-9338",
+     "header": "PT08.S5(O3)"
+    },
+    "F": {
+     "level": "real",
+     "source": "air sensors (UCI Air Quality)",
+     "rows": "9291-9338",
+     "header": "PT08.S3(NOx)"
+    }
+   },
+   "Source data": {
+    "A": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 0,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PM2.5"
+    },
+    "B": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 12,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "CO"
+    },
+    "C": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 24,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 1,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PRES"
+    },
+    "D": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 36,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 2,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "RAIN"
+    },
+    "E": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 48,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "O3"
+    },
+    "F": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 60,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "NO2"
+    },
+    "G": {
+     "level": "L4",
+     "stream": "MATLAB.randn",
+     "seed": 12345,
+     "offset": 72,
+     "reseeded": false,
+     "change": "edited",
+     "decimals": 0,
+     "mimics": "air station Changping (UCI Beijing)",
+     "header": "PM10"
+    }
+   },
+   "Table1": {
+    "A": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "14807-14826",
+     "header": "NO2"
+    },
+    "B": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "14807-14826",
+     "header": "PM10"
+    },
+    "C": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "14807-14826",
+     "header": "DEWP"
+    },
+    "D": {
+     "level": "real",
+     "source": "air station Dingling (UCI Beijing)",
+     "rows": "14807-14826",
+     "header": "WSPM"
+    }
+   }
+  }
+ }
+}

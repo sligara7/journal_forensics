@@ -85,6 +85,29 @@ def _windows(x, w):
     return np.lib.stride_tricks.sliding_window_view(x, w)
 
 
+def _normed_windows(x, step=0.0):
+    """Each CHUNK-long window of x, centred and divided by CHUNK * its spread, so that a chunk's correlation with
+    every window is one product. Rows with a gap, no spread, or no movement beyond twice the rounding are zero:
+    they correlate with nothing (as for the chunks themselves: a stretch that barely moves cannot show a copy,
+    and a copy that also covers livelier rows is found from those)."""
+    W = _windows(x, CHUNK)
+    ok = ~np.isnan(W).any(axis=1)
+    if ok.any() and step > 0:
+        idx = np.flatnonzero(ok)
+        ok[idx[window_noise(W[idx]) <= 2 * step]] = False
+    Wn = np.zeros(W.shape)
+    sdw = np.zeros(W.shape[0])
+    if ok.any():
+        Wc = W[ok] - W[ok].mean(axis=1, keepdims=True)
+        sd = W[ok].std(axis=1)
+        live = sd > 0
+        Wc[live] /= (CHUNK * sd[live])[:, None]
+        Wc[~live] = 0.0
+        Wn[ok] = Wc
+        sdw[ok] = sd
+    return Wn, ok, sdw
+
+
 def _r(chunk, W):
     z = (chunk - chunk.mean()) / chunk.std()
     Wc = W - W.mean(axis=1, keepdims=True)
@@ -184,6 +207,20 @@ def stretch_noise(seg) -> float:
     return float(min([np.sqrt(np.mean(line ** 2))] + diffs))
 
 
+def window_noise(W) -> np.ndarray:
+    """stretch_noise of each row of W (windows of one length), all at once."""
+    W = np.asarray(W, float)
+    n = W.shape[1]
+    t = np.arange(n) - (n - 1) / 2
+    line = W - W.mean(axis=1, keepdims=True) - np.outer(W @ t / float(t @ t), t)
+    out = np.sqrt(np.mean(line ** 2, axis=1))
+    for k in (2, 3, 4):
+        if n > k + 2:
+            d = 1.4826 * np.median(np.abs(np.diff(W, k, axis=1)), axis=1) / math.sqrt(math.comb(2 * k, k))
+            out = np.minimum(out, d)
+    return out
+
+
 def grid_step(x, step) -> float:
     """The coarsest grid all values sit on, if coarser than `step` (the step their printed digits give).
 
@@ -198,7 +235,8 @@ def grid_step(x, step) -> float:
     ks = np.arange(1, 65)
     for d in range(0, 7):
         u = v[:, None] * (10.0 ** d) * ks[None, :]
-        on = np.abs(u - np.round(u)) <= 1e-7 * np.maximum(1.0, np.abs(u))
+        # a nonzero value sits on a grid only as a nonzero multiple of it: 3e-10 is not "0 to the nearest 1"
+        on = (np.abs(u - np.round(u)) <= 1e-7 * np.maximum(1.0, np.abs(u))) & ((np.round(u) != 0) | (v[:, None] == 0))
         if not on.any(axis=1).all():
             continue
         first = ks[np.argmax(on, axis=1)]
@@ -210,6 +248,45 @@ def grid_step(x, step) -> float:
         if lcm <= 3600:
             q = 10.0 ** -d / lcm
             return max(float(step), q)
+    return float(step)
+
+
+def lattice_step(x, step) -> float:
+    """The instrument's own step, when every value sits on one lattice u0 + m*q coarser than the printed digits.
+
+    A balance that resolves 1/96 of a percent, printed to 4 decimals, gives a slowly falling reading as a
+    staircase; two such staircases line up for no better reason than their stairs, and against the printed
+    step they look like a precise copy. Found 2026-12-17 on thermogravimetry curves in a Nature Communications
+    source-data file. q is fitted over all values (the printed gaps are rounded); every value must sit within
+    the printed rounding of the lattice, else the printed step stands.
+    """
+    v = np.asarray(x, float)
+    u = np.unique(v[np.isfinite(v)])
+    if u.size < 5:
+        return float(step)
+    d = np.diff(u)
+    q = float(d.min())
+    if q <= 1.5 * step:
+        return float(step)
+    off = u - u[0]
+    # refine q over ever wider ranges (tenfold each time), so that rounding in the printed gaps cannot add up to
+    # a whole step down the lattice before q is known well enough for that range
+    reach = 20.0
+    while True:
+        near = off <= reach * q
+        m = np.round(off[near] / q)
+        if (m > 0).any():
+            q = float(m @ off[near] / (m @ m))
+        if near.all():
+            break
+        reach *= 10
+    m = np.round(off / q)
+    # a few values sit near some lattice a few steps wide by chance (each within +-step of it with probability
+    # about 2*step/q): count a lattice only when chance would explain it less than once in a million
+    if (u.size - 2) * math.log10(min(1.0, 2 * step / q)) > -6:
+        return float(step)
+    if np.abs(off - m * q).max() <= step * (1 + 1e-6) + 1e-12 * max(1.0, float(np.abs(u).max())):
+        return max(float(step), q)
     return float(step)
 
 
@@ -244,7 +321,8 @@ def strength(n, tol, noise, comparisons, exact_copy):
 def find_copies(table: np.ndarray, steps) -> list[Copy]:
     """table: rows x columns (NaN = empty). steps: rounding step per column."""
     table = np.asarray(table, float)
-    steps = np.array([grid_step(table[:, c], st) for c, st in enumerate(np.asarray(steps, float))])
+    steps = np.array([max(grid_step(table[:, c], st), lattice_step(table[:, c], st))
+                      for c, st in enumerate(np.asarray(steps, float))])
     cols = usable_columns(table, steps)
     data = {c: table[:, c] for c in cols}
     n_rows = table.shape[0]
@@ -252,28 +330,51 @@ def find_copies(table: np.ndarray, steps) -> list[Copy]:
     counts = {c: _value_counts(data[c]) for c in cols}
     noise = pair_noise(data)
     found: dict[tuple, Copy] = {}
+    normed = {c: _normed_windows(data[c], steps[c]) for c in cols}
+    # stretches already grown, by search direction, column pair and offset: their rows. Both directions are
+    # still searched, because a scaled copy's strength depends on which column is taken as the source
+    covered: dict[tuple, list] = {}
+
+    def _span(i, si, j, sj, L):
+        return (i, j, sj - si), sj, sj + L
 
     for j in cols:
         y = data[j]
-        for start in range(0, n_rows - CHUNK + 1, CHUNK):
+        starts = np.arange(0, n_rows - CHUNK + 1, CHUNK)
+        chunks = y[starts[:, None] + np.arange(CHUNK)] if starts.size else np.zeros((0, CHUNK))
+        whole = ~np.isnan(chunks).any(axis=1)
+        moving = np.zeros(starts.size, bool)
+        if whole.any():
+            moving[whole] = window_noise(chunks[whole]) > 2 * steps[j]
+        for start, live in zip(starts.tolist(), moving):
             ch = y[start:start + CHUNK]
-            if np.isnan(ch).any() or np.unique(ch).size < 3:
-                continue
             # a chunk that barely moves at the rounding's scale cannot show a copy (its strength would be near 0);
             # a copy that also covers livelier rows is found from those
-            if stretch_noise(ch) <= 2 * steps[j]:
+            if not live or np.unique(ch).size < 3:
                 continue
             for i in cols:
                 x = data[i]
-                W = _windows(x, CHUNK)
-                ok = ~np.isnan(W).any(axis=1)
-                if i == j:          # the same column: only windows wholly after this chunk (each pair once)
-                    ok[:start + CHUNK] = False
+                Wn, ok, sdw = normed[i]
                 if not ok.any():
                     continue
-                r = np.full(W.shape[0], np.nan)
-                r[ok] = _r(ch, W[ok])
-                for k in np.flatnonzero(np.abs(np.nan_to_num(r)) >= (SCREEN_R_SELF if i == j else SCREEN_R)):
+                sdy = ch.std()
+                r = Wn @ ((ch - ch.mean()) / sdy)
+                if i == j:          # the same column: only windows wholly after this chunk (each pair once)
+                    r[:start + CHUNK] = 0.0
+                cand = np.flatnonzero(np.abs(r) >= (SCREEN_R_SELF if i == j else SCREEN_R))
+                if cand.size:
+                    # _fits' least-squares pre-check for every candidate at once: the line's RMS residual is
+                    # sd_y*sqrt(1-r^2) and its slope r*sd_y/sd_x; only windows that pass it (with a margin for
+                    # rounding in the arithmetic) go on to _fits, which decides
+                    rc = r[cand]
+                    rms = sdy * np.sqrt(np.maximum(0.0, 1 - rc * rc))
+                    b0 = rc * sdy / sdw[cand]
+                    tol0 = (steps[j] / 2 + np.abs(b0) * steps[i] / 2) * 1.5 + 1e-12 * max(1.0, float(np.abs(ch).max()))
+                    cand = cand[rms <= tol0 * (1 + 1e-6) + 1e-12 * sdy]
+                for k in cand:
+                    key0, lo, hi_row = _span(i, int(k), j, start, CHUNK)
+                    if any(a0 <= lo and hi_row <= b0 for a0, b0 in covered.get(key0, ())):
+                        continue    # inside a stretch already grown, at the same offset: it would grow the same
                     hi, hj = steps[i] / 2, steps[j] / 2
                     a, b, t, tol, good = _fits(x[k:k + CHUNK], ch, hi, hj)
                     if not good:
@@ -299,6 +400,8 @@ def find_copies(table: np.ndarray, steps) -> list[Copy]:
                         if not g:
                             break
                         L, a, b, t, tol = L + 1, a2, b2, t2, tol2
+                    key0, lo, hi_row = _span(i, si, j, sj, L)
+                    covered.setdefault(key0, []).append((lo, hi_row))
                     if grown:       # the reported line and tolerance: one best fit over the whole stretch
                         a2, b2, t2, tol2, g = _fits(x[si:si + L], y[sj:sj + L], hi, hj)
                         if g:
@@ -312,8 +415,12 @@ def find_copies(table: np.ndarray, steps) -> list[Copy]:
                     if exact:
                         a, b, t, tol = 0.0, 1.0, float(np.abs(seg - x[si:si + L]).max()), hi + hj
                     # only movement the stretch itself shows is evidence, on both sides of the fit
-                    local = min(noise, stretch_noise(seg), abs(b) * stretch_noise(x[si:si + L]))
-                    st = strength(L, tol, local, comparisons, exact)
+                    # strength grows with the noise, so with the table's noise as the most it could be: if that
+                    # gives 0, the stretch's own noise (slower to work out) gives 0 too
+                    st = strength(L, tol, noise, comparisons, exact) if math.isfinite(noise) else 1.0
+                    if st > 0:
+                        local = min(noise, stretch_noise(seg), abs(b) * stretch_noise(x[si:si + L]))
+                        st = strength(L, tol, local, comparisons, exact)
                     # report each pair once, lower column number first
                     if i < j or (i == j and si < sj):
                         c = Copy(int(i), int(si), int(j), int(sj), int(L), float(a), float(b),

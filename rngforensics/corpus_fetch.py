@@ -13,6 +13,7 @@ PMC's website answers automated downloads with a CAPTCHA, and Europe PMC's zip s
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import csv
 import datetime
 import json
@@ -28,7 +29,8 @@ API = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 AGENT = "journal-forensics-research/0.1 (open-source data screening)"
 MAX_ZIP = 200_000_000
 KEEP = (".xlsx", ".csv")
-PER_DATE = 3
+PER_DATE = 9
+WORKERS = 3
 JOURNALS = "Nat Commun,Sci Rep,Commun Biol"
 
 
@@ -50,14 +52,14 @@ def _get(url, tries=6, timeout=120):
                     return None
                 return r.read(MAX_ZIP + 1)
         except urllib.error.HTTPError as e:
-            if e.code == 404:
-                return None
+            if 400 <= e.code < 500 and e.code != 429:
+                return None                        # not there, or not ours to fetch
             if e.code not in (429, 500, 502, 503, 504) or k == tries - 1:
                 raise
         except (urllib.error.URLError, TimeoutError):
             if k == tries - 1:
                 raise
-        time.sleep(min(300, 10 * 2 ** k))
+        time.sleep(min(60, 5 * 2 ** k))
     return None
 
 
@@ -69,43 +71,53 @@ def search(day, journals):
     return json.loads(body)["resultList"]["result"] if body else []
 
 
+def _paper(out, h):
+    """Download one paper's spreadsheets; the names of the files kept."""
+    pmcid, kept = h["pmcid"], []
+    xml = _get(f"{API}/{pmcid}/fullTextXML")
+    names = sorted(set(re.findall(r'xlink:href="([^"/]+\.(?:xlsx|csv))"', xml.decode("utf-8", "replace"),
+                                  re.I))) if xml else []
+    for name in names:
+        url = file_url(h.get("doi", ""), name)
+        body = _get(url) if url else None
+        time.sleep(1)
+        if not body or body[:2] not in (b"PK",) and not name.lower().endswith(".csv"):
+            continue                               # not a spreadsheet (an error page, or too big)
+        dest = out / "files" / pmcid / name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(body)
+        kept.append(name)
+    return kept
+
+
 def fetch(out, papers=500, y0=2019, y1=2025, journals=JOURNALS, seed=1):
     out = Path(out)
     (out / "files").mkdir(parents=True, exist_ok=True)
     rng = random.Random(seed)
     first, last = datetime.date(y0, 1, 1), datetime.date(y1, 12, 31)
     listing = out / "papers.csv"
-    done = set()
+    done, with_files = set(), 0
     if listing.exists():
         with open(listing, newline="") as fh:
-            done = {r["pmcid"] for r in csv.DictReader(fh)}
+            for r in csv.DictReader(fh):
+                done.add(r["pmcid"])
+                with_files += bool(r["files"])
     fh = open(listing, "a", newline="")
     w = csv.DictWriter(fh, ["pmcid", "doi", "journal", "year", "title", "files"])
     if not done:
         w.writeheader()
-    kept_papers, tried_dates = len(done), 0
+    kept_papers, tried_dates = with_files, 0
     while kept_papers < papers and tried_dates < 20 * papers:
         tried_dates += 1
         day = first + datetime.timedelta(days=rng.randrange((last - first).days + 1))
         hits = [h for h in search(day.isoformat(), journals) if h.get("pmcid") and h["pmcid"] not in done]
         rng.shuffle(hits)
-        for h in hits[:PER_DATE]:
+        hits = hits[:PER_DATE]
+        with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
+            results = list(pool.map(lambda h: _paper(out, h), hits))
+        for h, kept in zip(hits, results):
             pmcid = h["pmcid"]
             done.add(pmcid)
-            kept = []
-            xml = _get(f"{API}/{pmcid}/fullTextXML")
-            names = sorted(set(re.findall(r'xlink:href="([^"/]+\.(?:xlsx|csv))"', xml.decode("utf-8", "replace"),
-                                          re.I))) if xml else []
-            for name in names:
-                url = file_url(h.get("doi", ""), name)
-                body = _get(url) if url else None
-                time.sleep(1)
-                if not body or body[:2] not in (b"PK",) and not name.lower().endswith(".csv"):
-                    continue                       # not a spreadsheet (an error page, or too big)
-                dest = out / "files" / pmcid / name
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(body)
-                kept.append(name)
             w.writerow({"pmcid": pmcid, "doi": h.get("doi", ""), "journal": h.get("journalTitle", ""),
                         "year": h.get("pubYear", ""), "title": (h.get("title") or "")[:200], "files": ";".join(kept)})
             fh.flush()
@@ -113,9 +125,6 @@ def fetch(out, papers=500, y0=2019, y1=2025, journals=JOURNALS, seed=1):
                 kept_papers += 1
             print(f"{pmcid} {h.get('journalTitle', '')[:40]}: {len(kept)} spreadsheet(s); {kept_papers} papers with spreadsheets",
                   flush=True)
-            time.sleep(1)
-            if kept_papers >= papers:
-                break
     fh.close()
 
 

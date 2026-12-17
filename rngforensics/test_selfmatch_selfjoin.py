@@ -85,6 +85,36 @@ for trial in range(40):
     flags += bool(self_hits(counts, 1)) + bool(self_hits(temps, 0.1)) + bool(self_hits(steps_, 0.1))
 check("counts, coarse hourly temperatures, half-step walks (120 columns)", flags == 0, f"({flags} flagged)")
 
+# ---- found on a real source-data sheet (resistivity against temperature, 2026-12-17): values near 1e-8 were
+# given a rounding grid of 1 (3e-10 read as "0 to the nearest 1"), and a theory curve on an exact 0.02 grid,
+# a straight line, fitted every smooth sweep beside it; 8,500 unflagged candidates and three minutes a sheet
+tiny = rng.normal(0, 1e-8, 40).round(13)
+check("values near 1e-8 keep their own rounding", sm.grid_step(tiny, 1e-13) <= 1e-12,
+      f"(grid {sm.grid_step(tiny, 1e-13):g})")
+import time
+n = 140
+theory = np.round(np.r_[1.8 + 0.02 * np.arange(n // 2), 1.8 + 0.02 * (n // 2) + 0.01 * np.arange(n - n // 2)], 2)
+assert theory.size == n          # two spacings, so it is not set aside as an index column
+sweeps = [np.round(5 - 0.1 * np.arange(n) + rng.normal(0, 0.002, n), 5) for _ in range(6)]
+rho = [np.round(1e-6 * np.exp(-0.01 * np.arange(n)) + rng.normal(0, 1e-9, n), 13) for _ in range(6)]
+table = np.column_stack([theory] + sweeps + rho)
+t0 = time.time()
+found = sm.find_copies(table, [0.01] + [1e-5] * 6 + [1e-13] * 6)
+took = time.time() - t0
+check("a straight theory line among smooth sweeps: quick, nothing flagged",
+      took < 20 and not any(c.flagged for c in found), f"({took:.1f} s, {sum(c.flagged for c in found)} flagged)")
+
+# ---- instrument staircases (thermogravimetry, 2026-12-17): a balance resolving 1/96 or 1/38 of a percent,
+# printed to 4 decimals, makes slowly falling curves into staircases that line up as "scaled copies"
+t_ = np.arange(1500)
+curves = []
+for q in (100 / 9600, 100 / 3800, 100 / 8700):
+    mass = 100 - 60 / (1 + np.exp(-(t_ - 700 - rng.uniform(-50, 50)) / rng.uniform(80, 120))) + rng.normal(0, 0.004, t_.size)
+    curves.append(np.round(100 - np.round((100 - mass) / q) * q, 4))
+found = sm.find_copies(np.column_stack(curves), [1e-4] * 3)
+check("instrument staircases are not copies of each other", not any(c.flagged for c in found),
+      f"({sum(c.flagged for c in found)} flagged; lattice {[round(sm.lattice_step(c, 1e-4), 5) for c in curves]})")
+
 # ---- real measured data, if given
 if real_dir:
     import benchmark

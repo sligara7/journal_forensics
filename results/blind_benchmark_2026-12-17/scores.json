@@ -1,0 +1,376 @@
+{
+ "groups": {
+  "real": {
+   "columns": 327,
+   "untested": 26,
+   "seed_match": 0,
+   "tested": 301,
+   "any_question": 8,
+   "copy_question": 8
+  },
+  "real, unit conversion": {
+   "columns": 12,
+   "untested": 3,
+   "seed_match": 0,
+   "tested": 9,
+   "any_question": 6,
+   "copy_question": 6
+  },
+  "L1 common seed, searched": {
+   "columns": 42,
+   "untested": 1,
+   "seed_match": 41,
+   "tested": 41,
+   "any_question": 41,
+   "copy_question": 6
+  },
+  "L1 common seed, not searched": {
+   "columns": 32,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 32,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L2 random seed": {
+   "columns": 39,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 39,
+   "any_question": 15,
+   "copy_question": 15
+  },
+  "L3 operating-system randomness": {
+   "columns": 29,
+   "untested": 1,
+   "seed_match": 0,
+   "tested": 28,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L4 in scope: edited": {
+   "columns": 13,
+   "untested": 1,
+   "seed_match": 4,
+   "tested": 12,
+   "any_question": 4,
+   "copy_question": 0
+  },
+  "L4 in scope: log": {
+   "columns": 15,
+   "untested": 0,
+   "seed_match": 15,
+   "tested": 15,
+   "any_question": 15,
+   "copy_question": 0
+  },
+  "L4 in scope: sorted": {
+   "columns": 12,
+   "untested": 0,
+   "seed_match": 12,
+   "tested": 12,
+   "any_question": 12,
+   "copy_question": 0
+  },
+  "L4 out of scope: jitter": {
+   "columns": 4,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 4,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L4 out of scope: mixed": {
+   "columns": 4,
+   "untested": 0,
+   "seed_match": 1,
+   "tested": 4,
+   "any_question": 1,
+   "copy_question": 0
+  },
+  "L4 out of scope: smoothed": {
+   "columns": 11,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 11,
+   "any_question": 2,
+   "copy_question": 2
+  },
+  "L4 out of scope: walk": {
+   "columns": 20,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 20,
+   "any_question": 5,
+   "copy_question": 5
+  },
+  "L5 AI script (haiku, seed 1101)": {
+   "columns": 5,
+   "untested": 1,
+   "seed_match": 0,
+   "tested": 4,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L5 AI script (haiku, seed 2202)": {
+   "columns": 2,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 2,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L5 AI script (haiku, seed 3303)": {
+   "columns": 2,
+   "untested": 1,
+   "seed_match": 0,
+   "tested": 1,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L5 AI script (haiku, seed 4404)": {
+   "columns": 4,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 4,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L5 AI script (haiku, seed 5505)": {
+   "columns": 5,
+   "untested": 0,
+   "seed_match": 0,
+   "tested": 5,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L5 AI script (opus, no seed)": {
+   "columns": 29,
+   "untested": 6,
+   "seed_match": 0,
+   "tested": 23,
+   "any_question": 0,
+   "copy_question": 0
+  },
+  "L5 AI script (sonnet, no seed)": {
+   "columns": 18,
+   "untested": 1,
+   "seed_match": 0,
+   "tested": 17,
+   "any_question": 2,
+   "copy_question": 2
+  }
+ },
+ "books": [
+  {
+   "book": "book01",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book02",
+   "real_only": false,
+   "questions": 2,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book03",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book04",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book05",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book06",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book07",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book08",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book09",
+   "real_only": false,
+   "questions": 3,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book10",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book11",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book12",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book13",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book14",
+   "real_only": false,
+   "questions": 2,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book15",
+   "real_only": false,
+   "questions": 3,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book16",
+   "real_only": false,
+   "questions": 2,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book17",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book18",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book19",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book20",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book21",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book22",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book23",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book24",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book25",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book26",
+   "real_only": false,
+   "questions": 0,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book27",
+   "real_only": true,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 1
+  },
+  {
+   "book": "book28",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book29",
+   "real_only": false,
+   "questions": 2,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  },
+  {
+   "book": "book30",
+   "real_only": false,
+   "questions": 1,
+   "questions_on_real_seed": 0,
+   "questions_on_real_copy": 0
+  }
+ ]
+}

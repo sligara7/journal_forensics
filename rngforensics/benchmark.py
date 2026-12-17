@@ -340,7 +340,7 @@ def build(real_dir, ai_dir, out, books=30, seed=1):
 
 # ---------------------------------------------------------------- screening
 
-def screen_all(out, library, start=None):
+def screen_all(out, library, start=None, fast=False):
     """Run the publisher screen on every book, loading the index once. A book with a report already is skipped."""
     import time
     import matcher
@@ -349,7 +349,8 @@ def screen_all(out, library, start=None):
     (out / "reports").mkdir(exist_ok=True)
     names, data = seedlib.load(library)
     import startmatch
-    eng = screen.Engine(names, data, matcher.DeepIndex(names), startmatch.StartIndex(start) if start else None)
+    eng = screen.Engine(names, data, matcher.DeepIndex(names), startmatch.StartIndex(start) if start else None,
+                        fast=fast)
     for book in sorted((out / "books").glob("*.xlsx")):
         rep = out / "reports" / f"{book.stem}.html"
         if rep.with_suffix(".json").exists():
@@ -453,13 +454,14 @@ def main():
     b.add_argument("--books", type=int, default=30); b.add_argument("--seed", type=int, default=1)
     r = sub.add_parser("screen")
     r.add_argument("out"); r.add_argument("library"); r.add_argument("--start")
+    r.add_argument("--fast", action="store_true")
     s = sub.add_parser("score")
     s.add_argument("out")
     a = ap.parse_args()
     if a.cmd == "build":
         build(a.real, a.ai, a.out, a.books, a.seed)
     elif a.cmd == "screen":
-        screen_all(a.out, a.library, a.start)
+        screen_all(a.out, a.library, a.start, a.fast)
     else:
         score(a.out)
 
