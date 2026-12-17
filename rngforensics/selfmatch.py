@@ -16,6 +16,9 @@ the fit still holds; merge.
 
 Excluded: columns with fewer than MIN_UNIQUE distinct values (constant or
 saturated) and index-like columns (evenly spaced, monotonic: time, well number).
+
+History: 2026-12-16 a stretch is scored on its own movement, not only on how far apart whole columns sit
+(track numbers and lists of bins were flagged as copies); pinned by test_selfmatch_stretches.py.
 """
 from __future__ import annotations
 
@@ -124,16 +127,29 @@ def pair_noise(data: dict) -> float:
     return float(np.median(best)) if best else np.inf
 
 
+def stretch_noise(seg) -> float:
+    """How far one value of a stretch sits from where its neighbours put it.
+
+    The smaller of the spread about a straight line in row order and the typical second difference
+    (a median, so that one jump is not evidence for a whole stretch; scaled to a single value). A stretch that counts up, stands still or drifts smoothly has next to
+    none, and then another such stretch fits it for no better reason than being smooth too.
+    """
+    seg = np.asarray(seg, float)
+    t = np.arange(seg.size) - (seg.size - 1) / 2
+    line = seg - seg.mean() - t * float(t @ seg) / float(t @ t)
+    return float(min(np.sqrt(np.mean(line ** 2)), 1.4826 * np.median(np.abs(np.diff(seg, 2))) / math.sqrt(6)))
+
+
 def strength(n, tol, noise, comparisons, exact_copy):
     """-log10 approximate chance-match probability for a stretch of n values.
 
     Each value of an independent-but-similar series lands within +-tol of the
     fit with probability about 2*tol / (noise * sqrt(2*pi)), where noise is
-    pair_noise() of the dataset. A scaled/offset copy uses two values to fit
+    pair_noise() of the dataset or stretch_noise() of the stretch, whichever is less. A scaled/offset copy uses two values to fit
     a and b; an exact copy uses none. When noise is no bigger than the
     rounding, copies cannot be told from similar series and strength is 0.
     """
-    p1 = min(1.0, 2 * tol / (noise * math.sqrt(2 * math.pi)))
+    p1 = min(1.0, 2 * tol / (noise * math.sqrt(2 * math.pi))) if noise > 0 else 1.0
     if p1 >= 1.0:
         return 0.0
     free = 0 if exact_copy else 2
@@ -186,12 +202,14 @@ def find_copies(table: np.ndarray, steps) -> list[Copy]:
                             break
                         L, a, b, t, tol = L + 1, a2, b2, t2, tol2
                     seg = y[sj:sj + L]
-                    if L < MIN_LEN or np.unique(seg).size < MIN_UNIQUE:
+                    if L < MIN_LEN or min(np.unique(seg).size, np.unique(x[si:si + L]).size) < MIN_UNIQUE:
                         continue
                     exact = float(np.abs(seg - x[si:si + L]).max()) <= (hi + hj) * (1 + 1e-9) + 1e-12
                     if exact:
                         a, b, t, tol = 0.0, 1.0, float(np.abs(seg - x[si:si + L]).max()), hi + hj
-                    st = strength(L, tol, noise, comparisons, exact)
+                    # only movement the stretch itself shows is evidence, on both sides of the fit
+                    local = min(noise, stretch_noise(seg), abs(b) * stretch_noise(x[si:si + L]))
+                    st = strength(L, tol, local, comparisons, exact)
                     # report each pair once, lower column number first
                     if i < j:
                         c = Copy(int(i), int(si), int(j), int(sj), int(L), float(a), float(b),

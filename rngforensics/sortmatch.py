@@ -6,8 +6,12 @@ sorted window, every value within its own rounding. The shape of the sorted curv
 any two normal samples look alike once sorted.
 
 Search: minimum, maximum, mean and spread of a window do not depend on order. If x = a + b*w within h, the
-line through the two end points misses no value by more than 2h, so the mean and the spread must agree to 2h
-too. That test is quick on running sums, cannot lose a true match, and leaves few windows to sort and fit.
+line through any two points misses each value by at most that value's own h plus the two points' share of
+theirs. So the mean and the spread must agree (quick, on running sums), and then every value of the sorted
+window against a line through two precise points. Neither test can lose a true match. Each value keeps its own
+tolerance throughout: one round number in a column of 15 digits must not loosen the test for the rest.
+A column that repeats a precise value more often than one run of draws ever would (chance below 1e-12 over the
+whole search) is settled without searching.
 
 Match strength is -log10 of a bound on the chance of a false match: matcher.strength's estimate for one fixed
 order, times n! (a sorted fit is a fit in SOME order), times n(n-1)/2 (which two values fix a and b), times
@@ -32,12 +36,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # this code folder onl
 
 import numpy as np
 from scipy.ndimage import maximum_filter1d, minimum_filter1d
+from scipy.special import gammaln
 
 import matcher
 
 MAX_STRIDE = 4
 MIN_N = 8
 BATCH = 100              # stream rows handled at a time
+CHECK = 1_000_000        # stream values sorted at a time
 
 
 @dataclass
@@ -91,12 +97,48 @@ def strength(h, spread, n, windows):
     return max(0.0, -log10p)
 
 
+def repeats_rule_out(xs, hs, windows):
+    """True if some value of the sorted column repeats too often, too precisely, to be one run of draws.
+
+    k copies of a value, each within h, need k draws within 2h/b of each other. b is at least
+    (sd(x) - rms(h)) / sd(w), and density times sd(w) stays below 10 for uniform, normal and exponential draws,
+    so one draw lands that close to another with chance p < 20 h / (sd(x) - rms(h)), kept above 1e-9 for
+    generators that deliver 32 bits.
+    """
+    n, left = xs.size, xs.std() - math.sqrt((hs ** 2).mean())
+    if left <= 0:
+        return False
+    start = np.r_[0, np.flatnonzero(np.diff(xs)) + 1]
+    k, h = np.diff(np.r_[start, n]).astype(float), np.maximum.reduceat(hs, start)
+    p = np.clip(20 * h / left, 1e-9, 1.0)
+    ways = gammaln(n + 1) - gammaln(k + 1) - gammaln(n - k + 1) + np.log(k)
+    log10 = ways / math.log(10) + (k - 1) * np.log10(p) + math.log10(max(windows, 1))
+    return bool((log10[k > 1] < -12).any())
+
+
 def fit_sorted(xs, hs, ws):
     """a, b if the sorted column xs is within hs of a + b*ws (b > 0), else None."""
     a, b, t = matcher.lawson_fit(xs, ws, hs)
     if t > 1 and t < 1.5 and hs.min() > 1e-9 * np.abs(xs).max():
         a, b, t = matcher.weighted_minimax(xs, ws, hs)      # exact, where its precision is enough
     return (float(a), float(b)) if t <= 1 + 1e-6 and b > 0 else None
+
+
+def _near_line(sign, rows, found, xs, hs, slack):
+    """The windows (row, start, sorted values) that a line through two precise points of xs does not rule out."""
+    n, size = xs.size, max(1, CHECK // xs.size)
+    third = max(1, n // 3)
+    p, q = int(np.argmin(hs[:third])), n - third + int(np.argmin(hs[n - third:]))
+    for i in range(0, len(found), size):
+        r, j = found[i:i + size].T
+        w = np.sort(sign * rows[r[:, None], j[:, None] + np.arange(n)], axis=1)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = (w - w[:, p:p + 1]) / (w[:, q:q + 1] - w[:, p:p + 1])
+            miss = np.abs(xs[p] + (xs[q] - xs[p]) * t - xs)
+            allowed = hs + np.abs(1 - t) * hs[p] + np.abs(t) * hs[q] + slack * (1 + np.abs(t))
+            out = (miss > allowed).any(axis=1)           # equal points give nan, which rules nothing out
+        for k in np.flatnonzero(~out):
+            yield r[k], j[k], w[k]
 
 
 def match_sorted(x, h, streams) -> SortedMatch:
@@ -107,11 +149,12 @@ def match_sorted(x, h, streams) -> SortedMatch:
     windows = streams.windows(n)
     possible = strength(hs, xs.std(), n, windows)
     out = SortedMatch(possible >= matcher.FLAG_STRENGTH, possible, n=n, windows=windows)
-    if not out.testable:
+    if not out.testable or repeats_rule_out(xs, hs, windows):
         return out
     span, mean, sd = xs[-1] - xs[0], xs.mean(), xs.std()
-    # the end points carry hs[0] and hs[-1]; any other value its own
-    tol = 2 * hs.max() + 1e-9 * span + 16 * matcher.EPS * np.abs(xs).max()
+    slack = 1e-9 * span + 16 * matcher.EPS * np.abs(xs).max()      # of the arithmetic
+    ends = max(hs[0], hs[-1]) + slack                              # the line through the two end points
+    tol_mean, tol_sd = hs.mean() + ends, math.sqrt((hs ** 2).mean()) + ends
     for rows, labels, stride, phase in streams.parts(n):
         m, k = rows.shape[1], n // 2
         lo = minimum_filter1d(rows, n, axis=1)[:, k: k + m - n + 1]
@@ -121,15 +164,11 @@ def match_sorted(x, h, streams) -> SortedMatch:
         wm = (c1[:, n:] - c1[:, :-n]) / n
         wsd = np.sqrt(np.maximum((c2[:, n:] - c2[:, :-n]) / n - wm ** 2, 0))
         b = span / (hi - lo)
-        near = np.abs(b * wsd - sd) <= tol
+        near = np.abs(b * wsd - sd) <= tol_sd
         rise = b * (wm - lo)
-        for sign, ok in ((1, near & (np.abs(xs[0] + rise - mean) <= tol)),
-                         (-1, near & (np.abs(xs[-1] - rise - mean) <= tol))):
-            for r, j in np.argwhere(ok):
-                ws = np.sort(sign * rows[r, j: j + n])
-                line = xs[0] + span * (ws - ws[0]) / (ws[-1] - ws[0])
-                if np.abs(line - xs).max() > tol:
-                    continue
+        for sign, ok in ((1, near & (np.abs(xs[0] + rise - mean) <= tol_mean)),
+                         (-1, near & (np.abs(xs[-1] - rise - mean) <= tol_mean))):
+            for r, j, ws in _near_line(sign, rows, np.argwhere(ok), xs, hs, slack):
                 f = fit_sorted(xs, hs, ws)
                 if f is None:
                     continue
@@ -155,7 +194,7 @@ def main(path, lib, out_path, label="", sheets=""):
     streams = Streams(names, data, deep)
     want = [s.strip() for s in sheets.split(",") if s.strip()]
     wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
-    found, tested, untestable, t0 = [], 0, 0, time.time()
+    found, tested, untestable, t0, done = [], 0, 0, time.time(), {}
     for ws in wb.worksheets:
         if want and ws.title not in want:
             continue
@@ -169,7 +208,10 @@ def main(path, lib, out_path, label="", sheets=""):
                     if np.unique(x).size < 5 or not np.isfinite(x).all():
                         continue
                     h = np.maximum(steps / 2, 8 * matcher.EPS * np.maximum(1.0, np.abs(orig)))
-                    m = match_sorted(x, h, streams)
+                    key = (np.sort(x).tobytes(), h[np.argsort(x)].tobytes())      # the same values again
+                    if key not in done:
+                        done[key] = match_sorted(x, h, streams)
+                    m = done[key]
                     tested += m.testable; untestable += not m.testable
                     if m.flagged:
                         rec = {"sheet": ws.title, "column": get_column_letter(c),

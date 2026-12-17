@@ -24,6 +24,20 @@ Citations and repeat lead authors across Blacklight's 500 papers:
 Flagged papers per journal, against how many papers each journal has that could be flagged:
 [results/journal_rates_results.md](results/journal_rates_results.md).
 
+## Screen a spreadsheet
+
+`rngforensics/screen.py` runs every check on one Excel or CSV file and writes a web page for a journal editor:
+
+    python3 -I rngforensics/screen.py submitted.xlsx seedlib.npz report.html --declared declared.csv
+
+Each column gets one result: match found, nothing found, could not be tested (and why), or declared by the authors as
+simulated, jittered or a placeholder. Each match comes with a neutral question for the authors and the raw files that
+would settle it. [results/screen_sample.html](results/screen_sample.html) is a report on an invented spreadsheet.
+
+On three papers with known answers it found all of them: the 21 PLOS One columns, the Hoijman column and Watson's 7
+pairs of wells. It also asks about columns that are alike for good reasons, such as a speed given in two units; the
+question says so. How often it is wrong on ordinary submissions has not been measured yet.
+
 ## How far to trust a match
 
 - 0 of 300 unrelated columns were flagged, in eight shapes real data takes. By itself that only shows the false-match rate

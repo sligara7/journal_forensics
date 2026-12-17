@@ -11,13 +11,16 @@ of a seeded random-number stream, or of another series in the same dataset.
 | `matlab_randn_loader.py` | Loads MATLAB `randn` from Blacklight's `repro.py` at run time; that script is not included here. |
 | `matcher.py` | Stage 1: correlation against every window (strides 1-4), long streams for common seeds, and short chunks so an edited value cannot hide a match. Stage 2: the largest set of values that fit within half their own rounding step, at least 8 and at least half the column. Flags at match strength >= 6 (-log10 false-match probability, all windows searched counted in). |
 | `sortmatch.py` | The same for data that was sorted or shuffled: the sorted column must fit a sorted stream window exactly. Reports columns too short or too coarse as not testable. |
-| `selfmatch.py` | Same two stages with the dataset's other columns as the reference: exact, scaled/offset, partial and shifted copies. Excludes constant and index-like (time) columns. Chance estimate uses how closely different series in the table already fit each other. |
+| `selfmatch.py` | Same two stages with the dataset's other columns as the reference: exact, scaled/offset, partial and shifted copies. Excludes constant and index-like (time) columns. Chance estimate uses how closely different series in the table already fit each other, or how much the stretch itself moves, whichever is less. |
 | `test_seedlib.py` | Checks the R and MATLAB streams against values printed by R and MATLAB. |
 | `test_matcher_fixes.py` | Mixed precision, deep streams and edited values, with a real column. Needs `seedlib.npz` in this folder. |
 | `test_matcher_calibration.py` | Pins the matcher's chance estimate: unrelated columns of real shapes against fresh random numbers. Takes another `matcher.py` as argument. |
 | `test_sortmatch.py` | The same for `sortmatch.py`, plus planted sorted and shuffled columns. |
 | `regression_v2.py` | Unrelated and planted columns through the full search: false matches and detection. |
 | `planted_test.py` | Plants seeded columns among unrelated ones; measures detection and false matches. |
+| `screen.py` | All checks on one spreadsheet, with a report for a journal editor. Build `seedlib.npz` first; about 3 GB of memory, 10 to 60 seconds per column. |
+| `test_screen.py` | The screen on made-up workbooks with known answers, and the wording of its report. |
+| `test_selfmatch_stretches.py` | Pins the copy check on track numbers, counters and smooth columns: no false copies, planted ones found. |
 | `planted_dup_test.py` | Synthetic Seahorse-style tables with planted copies vs clean tables. |
 | `test_selfmatch_calibration.py` | Pins the chance-estimate fix: fails on the original formula (`--old`), passes on the current one. |
 | `rc_check.py` | The root-cause check that reproduced the self-match false matches. |
@@ -48,6 +51,9 @@ python3 -I test_matcher_fixes.py        # must print ALL PASS
 python3 -I test_sortmatch.py            # must print ALL PASS
 python3 -I regression_v2.py seedlib.npz 300 150 regression_v2.json   # must show 0 false matches; over an hour
 python3 -I sortmatch.py <file.xlsx> seedlib.npz sorted.json
+python3 -I test_screen.py               # must print ALL PASS
+python3 -I test_selfmatch_stretches.py  # must print ALL PASS
+python3 -I screen.py <file.xlsx> seedlib.npz report.html [--declared declared.csv] [--sheets "A,B"]
 ```
 
 Matching one column against the seed library:
@@ -81,7 +87,7 @@ n=6 2/13, 8 8/14, 10 14/17, 15 10/12, 25 8/8, 50 16/16.
 
 **Self-match** (200 tables with one planted copy, 100 clean; noise 0.05/0.3/1.0,
 rounding 1/2/6 decimals): 0 false matches in 300 tables. Detected: exact 36/40,
-scaled 37/40, offset 36/40, partial 15/40, shifted 16/40. Whole-well copies are
+scaled 36/40 (37/40 before the 2026-12-16 fix below), offset 36/40, partial 15/40, shifted 16/40. Whole-well copies are
 caught in every cell except where noise is below the rounding step (different
 wells then genuinely fit within rounding, so holding back is correct). Short
 partial copies are mostly missed at 1-2 decimals: the cost of a cautious estimate.
@@ -112,3 +118,12 @@ repeated value. Two errors in the score: it credited the stream with spread the 
 charged the two values that fix a and b at the average precision instead of the most precise. Same class as above:
 a chance estimate that assumes independent values of like precision. Pinned by `test_matcher_calibration.py`, which
 fails on the matcher before the fix and on versions with only one of the two errors corrected.
+
+## Root cause: false copies of short, flat stretches (2026-12-16)
+
+The screen's first run on real papers said a column of track numbers (1, 1, 1, 2, 2 ...) repeated a column of positions,
+at 1 in 10^15, and that two lists of bin numbers were copies. The chance estimate used how far apart whole columns of the
+sheet sit, though the stretch itself hardly moved or only counted up. A stretch now counts only for the movement in it that
+a steady trend does not explain (a median, so one jump is not enough). On made-up tracking, counter and smooth sheets the
+version before gave 2,096 false copies and this one 0, both finding 24 of 24 planted copies; on the Seahorse-style tables,
+139 of 200 planted copies against 140 before, still 0 false. Pinned by `test_selfmatch_stretches.py`, which fails on the version before.
