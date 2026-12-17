@@ -8,6 +8,9 @@ to within rounding:
   * exact copy      a = 0, b = 1
   * scaled / offset any other a, b (e.g. curves multiplied by a constant)
   * partial/shifted the copied stretch can start at different rows in i and j
+  * within one column  a block of rows that appears twice down the same column (i = j), the two
+                       stretches not overlapping; values that recur all through the column, like a
+                       list of doses repeated for every group, are not counted
 
 Steps: cut each column into short chunks; screen each chunk against every
 window of every other column by Pearson r; confirm with a minimax fit whose
@@ -17,11 +20,17 @@ the fit still holds; merge.
 Excluded: columns with fewer than MIN_UNIQUE distinct values (constant or
 saturated) and index-like columns (evenly spaced, monotonic: time, well number).
 
-History: 2026-12-16 a stretch is scored on its own movement, not only on how far apart whole columns sit
+History: 2026-12-17 copies within one column (a self-join) added; pinned by test_selfmatch_selfjoin.py.
+Same day: a column's rounding is the coarsest grid its values sit on, not the digits printed (averages of three
+readings print as 40.3266666666667 but sit on a grid of 1/300), and a stretch's noise allows for smooth curves
+(third and fourth differences), so a decay curve is not a copy of itself shifted in time. Chunks that barely
+move at the rounding's scale are not screened, which keeps the check fast on smooth real series.
+2026-12-16 a stretch is scored on its own movement, not only on how far apart whole columns sit
 (track numbers and lists of bins were flagged as copies); pinned by test_selfmatch_stretches.py.
 """
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, asdict
 
@@ -31,8 +40,11 @@ from matcher import minimax_fit
 
 CHUNK = 6            # rows per screening chunk
 MIN_LEN = 6          # shortest copied stretch reported
+MIN_LEN_SELF = 10    # shortest repeat reported within one column: slowly drifting readings can line up over a few rows
 MIN_UNIQUE = 5       # distinct values a column/stretch needs to count
 SCREEN_R = 0.95
+SCREEN_R_SELF = 0.99   # within one column: a pasted block correlates near 1 with its source; smooth series
+                       # correlate highly with themselves at small shifts, and each candidate costs an exact fit
 FLAG_STRENGTH = 6.0  # same threshold as the RNG matcher (accepted decision)
 
 
@@ -81,6 +93,35 @@ def _r(chunk, W):
         return (Wc @ z) / (chunk.size * sd)
 
 
+def _cheb_line(y, x):
+    """Minimax fit y ~ a + b*x for a few points: (a, b, max |residual|).
+
+    The best worst-case line for a set of points is the best one for its hardest three points, and its error
+    is the largest of the three-point errors (the points sorted by x; for three, the line is parallel to the
+    outer two and halfway to the middle one). All triples are worked out at once.
+    """
+    o = np.argsort(x, kind="stable")
+    x, y = x[o], y[o]
+    n = x.size
+    i, j, k = np.array(list(itertools.combinations(range(n), 3))).T
+    dx = x[k] - x[i]
+    ok = dx > 0
+    if not ok.any():
+        return float(y.mean()), 0.0, float(np.abs(y - y.mean()).max())
+    i, j, k, dx = i[ok], j[ok], k[ok], dx[ok]
+    b = (y[k] - y[i]) / dx
+    a = (y[i] + y[j] - b * (x[i] + x[j])) / 2
+    e = np.abs(y[i] - a - b * x[i])
+    t = int(np.argmax(e))
+    a_, b_ = float(a[t]), float(b[t])
+    worst = float(np.abs(y - a_ - b_ * x).max())
+    # each three-point error is a lower bound on the best error; a line that reaches the largest is optimal.
+    # With repeated x values the rule can miss, and the solver decides.
+    if worst > float(e[t]) * (1 + 1e-9) + 1e-15 * max(1.0, float(np.abs(y).max())):
+        return minimax_fit(y, x)
+    return a_, b_, worst
+
+
 def _fits(xs, ys, half_x, half_y):
     """Minimax fit ys ~ a + b*xs; holds if max residual is within rounding of both.
 
@@ -94,7 +135,7 @@ def _fits(xs, ys, half_x, half_y):
     tol0 = (half_y + abs(b0) * half_x) * 1.5 + 1e-12 * max(1.0, float(np.abs(ys).max()))
     if rms > tol0:
         return a0, b0, rms, tol0, False
-    a, b, t = minimax_fit(ys, xs)
+    a, b, t = _cheb_line(ys, xs) if xs.size <= 12 else minimax_fit(ys, xs)
     tol = half_y + abs(b) * half_x
     tol = tol * (1 + 1e-9) + 1e-12 * max(1.0, float(np.abs(ys).max()))
     return a, b, t, tol, t <= tol
@@ -137,7 +178,50 @@ def stretch_noise(seg) -> float:
     seg = np.asarray(seg, float)
     t = np.arange(seg.size) - (seg.size - 1) / 2
     line = seg - seg.mean() - t * float(t @ seg) / float(t @ t)
-    return float(min(np.sqrt(np.mean(line ** 2)), 1.4826 * np.median(np.abs(np.diff(seg, 2))) / math.sqrt(6)))
+    # the k-th difference of independent noise has spread sqrt(C(2k, k)) times the noise; smooth curves have little
+    diffs = [1.4826 * np.median(np.abs(np.diff(seg, k))) / math.sqrt(math.comb(2 * k, k))
+             for k in (2, 3, 4) if seg.size > k + 2]
+    return float(min([np.sqrt(np.mean(line ** 2))] + diffs))
+
+
+def grid_step(x, step) -> float:
+    """The coarsest grid all values sit on, if coarser than `step` (the step their printed digits give).
+
+    For d = 0..6 decimals, each value's smallest denominator k <= 64 with value * 10^d * k a whole number is
+    found; the grid is 10^-d / lcm(k) when every value has one and the lcm is at most 3600. Averages of
+    differing numbers of readings (thirds, quarters, ninths in one column) give such grids.
+    """
+    v = np.asarray(x, float)
+    v = v[np.isfinite(v)]
+    if v.size < 3:
+        return float(step)
+    ks = np.arange(1, 65)
+    for d in range(0, 7):
+        u = v[:, None] * (10.0 ** d) * ks[None, :]
+        on = np.abs(u - np.round(u)) <= 1e-7 * np.maximum(1.0, np.abs(u))
+        if not on.any(axis=1).all():
+            continue
+        first = ks[np.argmax(on, axis=1)]
+        lcm = 1
+        for k in np.unique(first):
+            lcm = math.lcm(lcm, int(k))
+            if lcm > 3600:
+                break
+        if lcm <= 3600:
+            q = 10.0 ** -d / lcm
+            return max(float(step), q)
+    return float(step)
+
+
+def _value_counts(x):
+    v, n = np.unique(x[~np.isnan(x)], return_counts=True)
+    return dict(zip(v.tolist(), n.tolist()))
+
+
+def _recurring(seg, counts) -> bool:
+    """True when the stretch's values recur all through the column (a design list such as doses or times
+    repeated per group), not just in the two copies: most of its values appear three or more times."""
+    return float(np.median([counts.get(float(v), 1) for v in seg])) >= 3
 
 
 def strength(n, tol, noise, comparisons, exact_copy):
@@ -160,11 +244,12 @@ def strength(n, tol, noise, comparisons, exact_copy):
 def find_copies(table: np.ndarray, steps) -> list[Copy]:
     """table: rows x columns (NaN = empty). steps: rounding step per column."""
     table = np.asarray(table, float)
-    steps = np.asarray(steps, float)
+    steps = np.array([grid_step(table[:, c], st) for c, st in enumerate(np.asarray(steps, float))])
     cols = usable_columns(table, steps)
     data = {c: table[:, c] for c in cols}
     n_rows = table.shape[0]
-    comparisons = max(1, len(cols) * (len(cols) - 1) * n_rows * n_rows // CHUNK)
+    comparisons = max(1, len(cols) * len(cols) * n_rows * n_rows // CHUNK)
+    counts = {c: _value_counts(data[c]) for c in cols}
     noise = pair_noise(data)
     found: dict[tuple, Copy] = {}
 
@@ -174,44 +259,63 @@ def find_copies(table: np.ndarray, steps) -> list[Copy]:
             ch = y[start:start + CHUNK]
             if np.isnan(ch).any() or np.unique(ch).size < 3:
                 continue
+            # a chunk that barely moves at the rounding's scale cannot show a copy (its strength would be near 0);
+            # a copy that also covers livelier rows is found from those
+            if stretch_noise(ch) <= 2 * steps[j]:
+                continue
             for i in cols:
-                if i == j:
-                    continue
                 x = data[i]
                 W = _windows(x, CHUNK)
                 ok = ~np.isnan(W).any(axis=1)
+                if i == j:          # the same column: only windows wholly after this chunk (each pair once)
+                    ok[:start + CHUNK] = False
                 if not ok.any():
                     continue
                 r = np.full(W.shape[0], np.nan)
                 r[ok] = _r(ch, W[ok])
-                for k in np.flatnonzero(np.abs(np.nan_to_num(r)) >= SCREEN_R):
+                for k in np.flatnonzero(np.abs(np.nan_to_num(r)) >= (SCREEN_R_SELF if i == j else SCREEN_R)):
                     hi, hj = steps[i] / 2, steps[j] / 2
                     a, b, t, tol, good = _fits(x[k:k + CHUNK], ch, hi, hj)
                     if not good:
                         continue
                     # grow the stretch backwards and forwards while the fit holds
                     si, sj, L = k, start, CHUNK
-                    while si > 0 and sj > 0 and not np.isnan(x[si - 1]) and not np.isnan(y[sj - 1]):
+                    gap = abs(sj - si) if i == j else n_rows      # within one column the two stretches may not overlap
+                    grown = False
+                    while si > 0 and sj > 0 and L < gap and not np.isnan(x[si - 1]) and not np.isnan(y[sj - 1]):
+                        # the current line already fitting the next row is enough to know a fit exists
+                        if abs(y[sj - 1] - a - b * x[si - 1]) <= tol:
+                            si, sj, L, grown = si - 1, sj - 1, L + 1, True
+                            continue
                         a2, b2, t2, tol2, g = _fits(x[si - 1:si + L], y[sj - 1:sj + L], hi, hj)
                         if not g:
                             break
                         si, sj, L, a, b, t, tol = si - 1, sj - 1, L + 1, a2, b2, t2, tol2
-                    while si + L < n_rows and sj + L < n_rows and not np.isnan(x[si + L]) and not np.isnan(y[sj + L]):
+                    while si + L < n_rows and sj + L < n_rows and L < gap and not np.isnan(x[si + L]) and not np.isnan(y[sj + L]):
+                        if abs(y[sj + L] - a - b * x[si + L]) <= tol:
+                            L, grown = L + 1, True
+                            continue
                         a2, b2, t2, tol2, g = _fits(x[si:si + L + 1], y[sj:sj + L + 1], hi, hj)
                         if not g:
                             break
                         L, a, b, t, tol = L + 1, a2, b2, t2, tol2
+                    if grown:       # the reported line and tolerance: one best fit over the whole stretch
+                        a2, b2, t2, tol2, g = _fits(x[si:si + L], y[sj:sj + L], hi, hj)
+                        if g:
+                            a, b, t, tol = a2, b2, t2, tol2
                     seg = y[sj:sj + L]
-                    if L < MIN_LEN or min(np.unique(seg).size, np.unique(x[si:si + L]).size) < MIN_UNIQUE:
+                    if L < (MIN_LEN_SELF if i == j else MIN_LEN) or min(np.unique(seg).size, np.unique(x[si:si + L]).size) < MIN_UNIQUE:
                         continue
                     exact = float(np.abs(seg - x[si:si + L]).max()) <= (hi + hj) * (1 + 1e-9) + 1e-12
+                    if i == j and _recurring(seg, counts[j]):
+                        continue
                     if exact:
                         a, b, t, tol = 0.0, 1.0, float(np.abs(seg - x[si:si + L]).max()), hi + hj
                     # only movement the stretch itself shows is evidence, on both sides of the fit
                     local = min(noise, stretch_noise(seg), abs(b) * stretch_noise(x[si:si + L]))
                     st = strength(L, tol, local, comparisons, exact)
                     # report each pair once, lower column number first
-                    if i < j:
+                    if i < j or (i == j and si < sj):
                         c = Copy(int(i), int(si), int(j), int(sj), int(L), float(a), float(b),
                                  "exact" if exact else "scaled/offset", float(t), float(tol),
                                  float(st), bool(st >= FLAG_STRENGTH))

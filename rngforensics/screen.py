@@ -44,6 +44,7 @@ import run_workbook
 import seedlib
 import selfmatch
 import sortmatch
+import startmatch
 
 MATCH, NOTHING, UNTESTED, DECLARED = "match found", "nothing found", "could not be tested", "declared"
 SORT_MAX = 2000                                # longest run put through the sorted check, which slows with length
@@ -139,15 +140,41 @@ def read_declared(path, sheets):
 class Engine:
     """The generator library, ready to search."""
 
-    def __init__(self, names, data, deep):
+    def __init__(self, names, data, deep, start=None, fast=False):
         self.names, self.data, self.deep = [str(n) for n in names], data, deep
         self.index = matcher.Index(data)
         self.streams = sortmatch.Streams(names, data, deep)
+        self.fast = fast              # fast mode: rank-order lookup and short chunks only; no sorted check
+        self.ordinals = None
+        if fast:
+            import ordinal
+            self.ordinals = {"library": ordinal.OrdinalIndex(self.index), "deep": ordinal.OrdinalIndex(deep)}
+        self.start = start            # startmatch.StartIndex, or None
         self.done = {}
+        self.sheet_seeds = []         # (stream, seed) found at a stream's start in the sheet being screened
+        self._followers = {}
+
+    def from_start(self, x, steps, orig, h):
+        if self.start is None:
+            return None
+        return self._once("start", x, h, lambda: startmatch.match(x, steps, self.start, orig=orig))
+
+    def follow(self, x, steps, orig, h):
+        """The column anywhere in the streams of seeds found at a stream's start in this sheet."""
+        best = None
+        for stream, seed in self.sheet_seeds:
+            if (stream, seed) not in self._followers:
+                self._followers[(stream, seed)] = matcher.DeepIndex([stream], seeds=(seed,))
+                self._followers[(stream, seed)].source = "follow"
+            m = self._once(("follow", stream, seed), x, h, lambda: matcher.match(
+                x, steps, [stream], None, self._followers[(stream, seed)], orig=orig))
+            if m and m.flagged and (best is None or m.strength > best.strength):
+                best = m
+        return best
 
     def windows(self, n):
         return sum(max(0, m - n + 1) * F.shape[0] for src in (self.index, self.deep)
-                   for _, _, m, _, F, _, _ in src.parts)
+                   for _, _, m, _, F, _, _, _ in src.parts)
 
     def possible(self, x, h):
         """Strength a fit of every value would have. Below the threshold the column cannot be tested."""
@@ -160,6 +187,9 @@ class Engine:
         return self.done[key]
 
     def in_order(self, x, steps, orig, h):
+        if self.fast:
+            return self._once("fast", x, h, lambda: matcher.match_fast(
+                x, steps, self.names, self.index, self.deep, orig=orig, ordinals=self.ordinals))
         return self._once("order", x, h, lambda: matcher.match(
             x, steps, self.names, self.data, self.index, deep=self.deep, orig=orig))
 
@@ -228,15 +258,23 @@ def check_generators(sheet, c, eng, most):
             out.seed_tested += len(block) if ok else 0
             for form, x, steps, orig, h in ok:
                 m = eng.in_order(x, steps, orig, h)
+                if not (m and m.flagged):
+                    m = eng.follow(x, steps, orig, h) or m
+                if not (m and m.flagged) and b0 == 0:
+                    s = eng.from_start(x, steps, orig, h)
+                    if s and s.flagged:
+                        m = s
+                        if (str(s.stream), s.seed) not in eng.sheet_seeds:
+                            eng.sheet_seeds.append((str(s.stream), s.seed))
                 if m and m.flagged:
                     row0 = start + 1 + b0
                     out.matches.append({"check": "seed", "rows": f"{row0}-{row0 + len(block) - 1}", "form": form,
                                         "stream": str(m.stream), "seed": m.seed, "offset": m.offset, "stride": m.stride,
                                         "a": m.a, "b": m.b, "fit": m.k, "of": m.n, "strength": m.strength,
-                                        "same_output": seedlib.same_output(str(m.stream), m.seed)})
+                                        "found_by": m.source, "same_output": seedlib.same_output(str(m.stream), m.seed)})
                     hit = True
                     break                       # one form explains the block
-        if hit or len(run) > SORT_MAX:
+        if hit or len(run) > SORT_MAX or eng.fast:
             continue
         ok, _ = _testable(run, eng)
         counted = False
@@ -264,9 +302,7 @@ def _explained(sheet, target, source, rows):
 def check_copies(sheet, columns):
     """Adds copy matches to the Column records of one sheet."""
     cols = [c for c in sheet.cols if get_column_letter(c) in columns]
-    if len(cols) < 2:
-        for rec in columns.values():
-            rec.copies = "only one column"
+    if not cols:
         return
     number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     last = max(r for c in cols for r, v in sheet.cols[c].items() if number(v))
@@ -311,7 +347,8 @@ def check_copies(sheet, columns):
             # a column calculated from E repeats E's matches; E's own are the ones to ask about
             formula = next((f for x, y in ((a, b), (b, a)) for src, f in formulas.get(x, {}).items()
                             if y in partners.get(src, ())), "")
-        for rec, other, mine, theirs in ((ra, rb, m.source_row, m.copy_row), (rb, ra, m.copy_row, m.source_row)):
+        sides = ((ra, rb, m.source_row, m.copy_row), (rb, ra, m.copy_row, m.source_row))
+        for rec, other, mine, theirs in sides[:1] if a == b else sides:       # within one column: one entry
             if formula:
                 mine_f = formulas.get(column_index_from_string(rec.column))
                 if mine_f and rec.copies != "match":
@@ -328,6 +365,7 @@ def screen(sheets, eng, declared, most=3, say=lambda s: None):
     out = []
     for sh in sheets:
         records = {}
+        eng.sheet_seeds = []
         for c in sorted(sh.cols):
             if any(isinstance(v, (int, float)) and not isinstance(v, bool) for v in sh.cols[c].values()):
                 t = time.time()
@@ -335,6 +373,13 @@ def screen(sheets, eng, declared, most=3, say=lambda s: None):
                 rec.declared = declared.get((sh.name, c), "")
                 records[rec.column] = rec
                 say(f"{sh.name}!{rec.column}: {len(rec.matches)} generator match(es), {time.time() - t:.0f}s")
+        if eng.sheet_seeds:       # a seed found at a stream's start: look again at the columns before it
+            for c in sorted(sh.cols):
+                letter = get_column_letter(c)
+                if letter in records and not records[letter].matches:
+                    rec = check_generators(sh, c, eng, most)
+                    rec.declared = records[letter].declared
+                    records[letter] = rec
         check_copies(sh, records)
         for rec in records.values():
             rec.result = (DECLARED if rec.declared else MATCH if rec.matches else
@@ -503,6 +548,15 @@ def describe(eng, most):
            f"{run_workbook.BLOCK} numbers are compared in order. Sorted or shuffled data: runs of up to {SORT_MAX:,} numbers.",
            "Not covered: other seeds and generators, data laid out across rows instead of down columns, copies between "
            "sheets or files, images, and generated data with more than half of its values changed."]
+    if eng.fast:
+        out.insert(0, "FAST MODE, for sorting many files: columns were compared by the rank order of 11-number stretches "
+                      "and by sliding 8-number stretches. Not run: the sorted-data check and the search for columns with "
+                      "several changed values. Screen any file with a match again in full before asking its authors.")
+    if eng.start is not None:
+        st = eng.start
+        out.insert(2, f"Starting windows: seeds 0 to {st.n_counted - 1:,} and {len(st.extra)} common larger seeds, the first "
+                      f"{startmatch.WIDE} numbers at strides 1 to 4; when one matches, the sheet's other columns are "
+                      "searched in that seed's stream.")
     if "MATLAB.randn" not in eng.names:
         out.append("Not covered: MATLAB randn, because its script is not installed here.")
     return out
@@ -527,13 +581,15 @@ def main():
     ap = argparse.ArgumentParser(description="Screen one spreadsheet for generator output and copied columns.")
     ap.add_argument("file"); ap.add_argument("library"); ap.add_argument("report")
     ap.add_argument("--declared"); ap.add_argument("--sheets", default=""); ap.add_argument("--max-blocks", type=int, default=3)
+    ap.add_argument("--start", help="folder made by startmatch.py build: also search a million seeds' starting windows")
+    ap.add_argument("--fast", action="store_true", help="fast mode for sorting many files (see the report's note)")
     a = ap.parse_args()
     if Path(a.report).suffix.lower() not in (".html", ".htm"):
         raise SystemExit("the report name must end in .html")
     want = [s.strip() for s in a.sheets.split(",") if s.strip()]
     read_declared(a.declared, read_sheets(a.file, want))          # stop on a bad input before the slow part
     names, data = seedlib.load(a.library)
-    eng = Engine(names, data, matcher.DeepIndex(names))
+    eng = Engine(names, data, matcher.DeepIndex(names), startmatch.StartIndex(a.start) if a.start else None, a.fast)
     t = time.time()
     info, records, asked = run(a.file, eng, a.declared, want, max(1, a.max_blocks), lambda s: print("  " + s, flush=True))
     write(a.report, info, records, asked)

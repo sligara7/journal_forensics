@@ -11,7 +11,16 @@ of a seeded random-number stream, or of another series in the same dataset.
 | `matlab_randn_loader.py` | Loads MATLAB `randn` from Blacklight's `repro.py` at run time; that script is not included here. |
 | `matcher.py` | Stage 1: correlation against every window (strides 1-4), long streams for common seeds, and short chunks so an edited value cannot hide a match. Stage 2: the largest set of values that fit within half their own rounding step, at least 8 and at least half the column. Flags at match strength >= 6 (-log10 false-match probability, all windows searched counted in). |
 | `sortmatch.py` | The same for data that was sorted or shuffled: the sorted column must fit a sorted stream window exactly. Reports columns too short or too coarse as not testable. |
-| `selfmatch.py` | Same two stages with the dataset's other columns as the reference: exact, scaled/offset, partial and shifted copies. Excludes constant and index-like (time) columns. Chance estimate uses how closely different series in the table already fit each other, or how much the stretch itself moves, whichever is less. |
+| `selfmatch.py` | Same two stages with the dataset's other columns as the reference: exact, scaled/offset, partial and shifted copies, and blocks of 10 or more rows repeated within one column. Excludes constant and index-like (time) columns, and values that recur all through a column (dose lists). Each column's rounding is the coarsest grid its values sit on (averages of 3 or 9 readings print long decimals). Chance estimate uses how closely different series in the table already fit each other, or how much the stretch itself moves (smooth curves allowed for), whichever is less. |
+| `ordinal.py` | Rank-order index for fast mode: every 11-value window of every stream, stored by the order of its values (unchanged by scaling and shifting) and looked up by binary search. Orders that rounding could change are each looked up. |
+| `startmatch.py` | Starting-window search: the first 16 values (strides 1-4) of seeds 0-999,999 and the common larger seeds in `seeds_common.json`; the screen then searches a found seed's whole stream for the sheet's other columns. About 4 GB; build once (`startmatch.py build`, about 25 minutes on 4 cores). |
+| `seeds_common.json` | Common seeds above 999,999: those seen twice or more in 5,425 seed calls sampled from GitHub code search (2026-12-17), and every date 2000-2026 written as YYYYMMDD. |
+| `benchmark.py` | The blind benchmark: builds workbooks mixing real measured columns with generated ones at five levels of difficulty, keeps the answer key apart, screens them and scores the reports per level. |
+| `benchmark_ai_scripts/` | The 15 data-making scripts three AI models wrote for the benchmark's AI level when asked for realistic example data. |
+| `corpus_fetch.py` | Fetches the spreadsheet supplements of a sample of open-access papers (Europe PMC search; Springer Nature's file server), spread over random publication dates. The data stays with whoever runs it. |
+| `test_fast.py` | Fast mode against the full search on 80 planted columns (all generators, strides, negative scales, coarse rounding, an edited value), and 300 unrelated columns. |
+| `test_startmatch.py` | The starting-window search: planted columns from seeds outside 0-999 found, unrelated ones not; and through the screen, a sheet of columns from one seed found and asked about once. |
+| `test_selfmatch_selfjoin.py` | Copies within one column: planted blocks found; dose lists, clock hours, sine waves, decay curves, counts and, given the folder, 1,185 blocks of real public sensor and lab data not flagged. |
 | `test_seedlib.py` | Checks the R and MATLAB streams against values printed by R and MATLAB. |
 | `test_matcher_fixes.py` | Mixed precision, deep streams and edited values, with a real column. Needs `seedlib.npz` in this folder. |
 | `test_matcher_calibration.py` | Pins the matcher's chance estimate: unrelated columns of real shapes against fresh random numbers. Takes another `matcher.py` as argument. |
@@ -54,6 +63,12 @@ python3 -I sortmatch.py <file.xlsx> seedlib.npz sorted.json
 python3 -I test_screen.py               # must print ALL PASS
 python3 -I test_selfmatch_stretches.py  # must print ALL PASS
 python3 -I screen.py <file.xlsx> seedlib.npz report.html [--declared declared.csv] [--sheets "A,B"]
+python3 -I test_fast.py                 # must print ALL PASS
+python3 -I test_startmatch.py           # must print ALL PASS
+python3 -I test_selfmatch_selfjoin.py [real-data folder]   # must print ALL PASS
+python3 -I startmatch.py build start1m  # once: seeds 0-999,999 and the common seeds; about 4 GB
+python3 -I screen.py <file.xlsx> seedlib.npz report.html --fast --start start1m   # fast mode, for sorting many files
+python3 -I benchmark.py build <real-data folder> benchmark_ai_scripts bench   # then: screen, score (see benchmark.py)
 ```
 
 Matching one column against the seed library:

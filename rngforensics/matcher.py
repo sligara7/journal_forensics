@@ -46,6 +46,7 @@ MIN_SHARE = 0.5          # least share of the column that must fit
 DEEP_SEEDS = (0, 1, 42, 123, 1234, 12345)
 DEEP_LEN = 200_000
 MAX_N = 200              # longest column the precomputed index handles
+DIRECT_MAX = 32         # templates this short are slid as plain dot products, not through an FFT
 PAIR_POINTS = 30         # values used to propose (a, b) pairs in the k-of-n fit
 EPS = np.finfo(float).eps
 
@@ -101,7 +102,7 @@ class _StreamParts:
                 F = np.fft.rfft(sub.astype(np.float32), nfft, axis=1).astype(np.complex64)
                 c1 = np.cumsum(np.pad(sub, ((0, 0), (1, 0))), axis=1)
                 c2 = np.cumsum(np.pad(sub * sub, ((0, 0), (1, 0))), axis=1)
-                self.parts.append((stride, phase, m, nfft, F, c1, c2))
+                self.parts.append((stride, phase, m, nfft, F, c1, c2, sub))
 
 
 class Index(_StreamParts):
@@ -156,12 +157,18 @@ def screen(x, index, threshold=SCREEN_R, strides=None):
         return [], 0
     z = ((x - x.mean()) / sd).astype(np.float32)
     cands, searched = [], 0
-    for stride, phase, m, nfft, F, c1, c2 in index.parts:
+    for stride, phase, m, nfft, F, c1, c2, sub in index.parts:
         if m < n or (strides and stride not in strides):
             continue
-        Z = np.fft.rfft(z[::-1], nfft)
-        full = np.fft.irfft(F * Z[None, :], nfft, axis=1)
-        dot = full[:, n - 1: m]
+        if n <= DIRECT_MAX:
+            # a short template: n multiply-adds per window beat a full-length FFT of every stream
+            dot = np.zeros((sub.shape[0], m - n + 1))
+            for k in range(n):
+                dot += float(z[k]) * sub[:, k: k + m - n + 1]
+        else:
+            Z = np.fft.rfft(z[::-1], nfft)
+            full = np.fft.irfft(F * Z[None, :], nfft, axis=1)
+            dot = full[:, n - 1: m]
         s1 = c1[:, n:] - c1[:, :-n]
         s2 = c2[:, n:] - c2[:, :-n]
         var = np.maximum(s2 / n - (s1 / n) ** 2, 1e-300)
@@ -175,6 +182,66 @@ def screen(x, index, threshold=SCREEN_R, strides=None):
             si, seed = index.meta(int(row))
             cands.append((float(abs(r[row, j])), si, seed, phase + int(j) * stride, stride))
     cands.sort(reverse=True)
+    return cands[:TOP_K], searched
+
+
+_INV_CACHE = {}
+
+
+def _inv_spread(index, k, part, clen):
+    """1 / (clen * spread) of every window of one part; kept for the standard chunk length (fast mode)."""
+    key = (id(index), k, clen)
+    if key in _INV_CACHE:
+        return _INV_CACHE[key]
+    stride, phase, m, nfft, F, c1, c2, sub = part
+    s1 = c1[:, clen:] - c1[:, :-clen]
+    s2 = c2[:, clen:] - c2[:, :-clen]
+    inv = (1.0 / (clen * np.sqrt(np.maximum(s2 / clen - (s1 / clen) ** 2, 1e-300)))).astype(np.float32)
+    if clen == CHUNK:
+        _INV_CACHE[key] = inv
+    return inv
+
+
+def screen_chunks(x, positions, clen, index, threshold, strides=(1,)):
+    """Candidates for several chunks of one column at once, and windows searched.
+
+    The same as screen() on each chunk, but the windows' spread, which depends only on the chunk length, is
+    worked out once for all of them. Candidates are shifted back to where the column would start: a chunk at
+    `pos` of a column at stride s sits pos values further along that stride's substream.
+    """
+    zs = []
+    for pos in positions:
+        c = np.asarray(x[pos:pos + clen], float)
+        sd = c.std()
+        zs.append(None if sd == 0 else (c - c.mean()) / sd)
+    cands, searched = [], 0
+    for kpart, part in enumerate(index.parts):
+        stride, phase, m, nfft, F, c1, c2, sub = part
+        if (strides is not None and stride not in strides) or m < clen:
+            continue
+        M = m - clen + 1
+        inv = _inv_spread(index, kpart, part, clen)
+        live = [(pos, z) for pos, z in zip(positions, zs) if z is not None]
+        if not live:
+            continue
+        Zc = np.array([z for _, z in live], np.float32).T              # (clen, chunks)
+        rows = sub.shape[0]
+        block = max(1, int(4e6 // (M * clen)))                        # about 16 MB of windows at a time
+        for r0 in range(0, rows, block):
+            W = np.lib.stride_tricks.sliding_window_view(sub[r0:r0 + block].astype(np.float32), clen, axis=1)
+            R = (W.reshape(-1, clen) @ Zc).reshape(W.shape[0], M, len(live)) * inv[r0:r0 + block, :, None]
+            searched += R.shape[0] * M * len(live)
+            hit = np.argwhere(np.abs(R) >= threshold)
+            if len(hit) > 4 * TOP_K:
+                rv = np.abs(R[hit[:, 0], hit[:, 1], hit[:, 2]])
+                hit = hit[np.argsort(-rv)[:4 * TOP_K]]
+            for row, j, c in hit:
+                pos = live[c][0]
+                if int(j) - pos < 0:
+                    continue
+                si, seed = index.meta(r0 + int(row))
+                cands.append((float(abs(R[row, j, c])), si, seed, phase + (int(j) - pos) * stride, stride))
+    cands = sorted(set(cands), reverse=True)
     return cands[:TOP_K], searched
 
 
@@ -314,8 +381,10 @@ def _evaluate(x, h, cands, index, names, searched, best):
     return best
 
 
-def match(x, step, names, data, index: Index, deep: DeepIndex | None = None, orig=None):
+def match(x, step, names, data, index: Index, deep: DeepIndex | None = None, orig=None, chunks=True):
     """Best match for one published column, or None.
+
+    chunks=False leaves out the chunked search, which finds columns with a few edited values (fast mode).
 
     step: one rounding step, or one per value (infer_steps). orig: the values as
     published when x is derived from them (fractional part, log), for the
@@ -339,18 +408,54 @@ def match(x, step, names, data, index: Index, deep: DeepIndex | None = None, ori
         return best
     # chunked screen: one edited value cannot hide the match
     clen = min(CHUNK, n // 2)          # short columns get shorter chunks (at least 6 values)
-    if clen >= 6:
+    if clen >= 6 and chunks:
         positions = np.unique(np.linspace(0, n - clen, CHUNK_POS).round().astype(int))
         for src in sources:
-            chunk_cands = []
-            for pos in positions:
-                cands, s = screen(x[pos:pos + clen], src, threshold=CHUNK_R, strides=[1])
-                searched += s
-                chunk_cands += [(r, si, seed, off - pos, 1) for r, si, seed, off, _ in cands if off - pos >= 0]
-            chunk_cands = sorted(set(chunk_cands), reverse=True)[:TOP_K]
+            chunk_cands, s = screen_chunks(x, positions, clen, src, CHUNK_R)
+            searched += s
             best = _evaluate(x, h, chunk_cands, src, names, searched, best)
             if best and best.flagged:
                 return best
+    return best
+
+
+FAST_POS = 3          # chunks per column in fast mode: the start, the middle and the end
+
+
+def match_fast(x, step, names, index: Index, deep: DeepIndex | None = None, orig=None, ordinals=None):
+    """Fast mode: only short chunks are slid along the streams (every stride), then the exact fit.
+
+    ordinals: {"library": OrdinalIndex, "deep": OrdinalIndex} (ordinal.py). With them, a column with a chunk
+    whose rank order rounding cannot change is looked up instead of slid; others are still slid.
+
+    An exact match makes every chunk correlate near 1, so three 8-value chunks find what the whole-column
+    search finds, unless rounding is coarse enough to pull a chunk's r below CHUNK_R; one edited value spoils
+    at most one chunk. The chance figure counts every window searched.
+    """
+    x = np.asarray(x, float)
+    n = x.size
+    steps = np.broadcast_to(np.asarray(step, float), (n,)).astype(float)
+    mag = np.abs(np.asarray(orig, float)) if orig is not None else np.abs(x)
+    h = np.maximum(steps / 2, 8 * EPS * np.maximum(1.0, mag))
+    clen = min(CHUNK, n // 2)
+    if clen < 6:
+        return None
+    positions = np.unique(np.linspace(0, n - clen, FAST_POS).round().astype(int))
+    best, searched = None, 0
+    for src in [index] + ([deep] if deep is not None else []):
+        oi = (ordinals or {}).get(src.source)
+        cands, usable = ([], 0)
+        if oi is not None:
+            import ordinal
+            cands, usable = ordinal.candidates(x, h, oi)
+        if usable:
+            searched += oi.windows
+        else:
+            cands, s = screen_chunks(x, positions, clen, src, CHUNK_R, strides=None)
+            searched += s
+        best = _evaluate(x, h, cands, src, names, searched, best)
+        if best and best.flagged:
+            return best
     return best
 
 
